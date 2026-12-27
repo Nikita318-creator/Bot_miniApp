@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI Girls</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ios-app">
+    <header class="ios-header">
+      <div class="header-top">
+        <div>
+          <h1 id="title" class="ios-title"></h1>
+          <p id="subtitle" class="ios-subtitle"></p>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+      <div id="user-pill" class="user-pill"></div>
+    </header>
+
+    <main class="ios-content">
+      <section class="section">
+        <div id="section-girls" class="section-label"></div>
+        <div id="girls-list" class="ios-list"></div>
+      </section>
+
+      <section class="section">
+        <div id="section-traits" class="section-label"></div>
+        <div id="traits-list" class="ios-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
