@@ -69,7 +69,7 @@ class AIService {
   // private PROXY_URL_OLD_OLD = 'https://gemini-proxy-service-146241516955.us-central1.run.app/api/gemini-proxy'
   // private PROXY_URL_NEW_BUT_STILL_OLD = 'https://gemini-proxy-service-781607163553.us-central1.run.app/api/gemini-proxy'
 
-  private readonly proxyURL = '/api/gemini-proxy'
+  private readonly proxyURL = "https://gemini-proxy-service-138319918962.us-central1.run.app/api/gemini-proxy"
 
   private readonly appSecretToken = import.meta.env.VITE_APP_SECRET_TOKEN || ''
 
