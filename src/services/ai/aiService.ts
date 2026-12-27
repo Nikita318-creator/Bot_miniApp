@@ -71,7 +71,7 @@ class AIService {
 
   private readonly proxyURL = "https://gemini-proxy-service-138319918962.us-central1.run.app/api/gemini-proxy"
 
-  private readonly appSecretToken = import.meta.env.VITE_APP_SECRET_TOKEN || ''
+  private readonly appSecretToken = 'MySuperSecretAppToken2025_666LOL'
 
   async fetchAIResponse(
     userMessage: string,
