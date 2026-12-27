@@ -1,3 +1,4 @@
+import { assetUrl } from '@/utils/assetUrl'
 // src/components/BasePaywallModal.tsx
 
 import React, { useState } from 'react'
@@ -72,7 +73,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
           <div className="md:col-span-5 flex flex-col items-center text-center md:items-start md:text-left">
             <div className="relative mb-4 h-28 w-28 overflow-hidden rounded-full border-2 border-white/10 shadow-lg">
               <img
-                src="/avatars/1.jpg"
+                src={assetUrl('/avatars/1.jpg')}
                 alt="Premium Companion"
                 className="h-full w-full object-cover"
               />

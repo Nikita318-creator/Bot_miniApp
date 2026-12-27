@@ -1,3 +1,4 @@
+import { assetUrl } from '@/utils/assetUrl'
 import type { Character } from '@/types/chat'
 
 interface SidebarProps {
@@ -99,7 +100,7 @@ export function Sidebar({ character }: SidebarProps) {
       <div className="flex flex-col items-center text-center">
         <div className="relative mb-4 h-28 w-28 overflow-hidden rounded-full ring-2 ring-accent/40 shadow-lg shadow-black/50">
           <img
-            src={character.avatar}
+            src={assetUrl(character.avatar)}
             alt={character.name}
             className="h-full w-full object-cover"
           />
