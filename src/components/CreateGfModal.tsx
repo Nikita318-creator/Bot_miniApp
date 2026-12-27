@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assetUrl'
 // CreateGfModal.tsx
 
 import React, { useState } from 'react'

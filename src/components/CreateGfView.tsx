@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assetUrl'
 import { localDb } from '@/services/storage/localStorageDb'
 import React, { useState, useEffect } from 'react'
 import { CreateGfModal } from './CreateGfModal'
@@ -148,11 +147,11 @@ export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
                 <div className="flex items-center gap-3 mb-3">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-white/10 bg-neutral-800 transition-transform duration-300 group-hover:scale-105">
                     <img
-                      src={assetUrl(gf.avatar)}
+                      src={gf.avatar}
                       alt={gf.name}
                       className="h-full w-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = assetUrl('/avatars/1.jpg')
+                        e.currentTarget.src = '/avatars/1.jpg'
                       }}
                     />
                   </div>

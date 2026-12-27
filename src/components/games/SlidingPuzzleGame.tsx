@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assetUrl'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { BaseGameScreen } from './BaseGameScreen'
 

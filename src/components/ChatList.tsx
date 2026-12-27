@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assetUrl'
 import { useState, useMemo } from 'react'
 import type { CharacterRecord, MessageRecord } from '@/types/chat'
 import { StoryModal } from './StoryModal'
@@ -156,7 +155,7 @@ export function ChatList({ chats, onSelectChat }: ChatListProps) {
                   >
                     <div className="h-full w-full rounded-full overflow-hidden bg-neutral-900 border border-black/40">
                       <img
-                        src={assetUrl(character.avatar)}
+                        src={character.avatar}
                         alt={character.name}
                         className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
                           isViewed ? 'opacity-70' : 'opacity-100'
@@ -209,7 +208,7 @@ export function ChatList({ chats, onSelectChat }: ChatListProps) {
             >
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-1 ring-white/10">
                 <img
-                  src={assetUrl(character.avatar)}
+                  src={character.avatar}
                   alt={character.name}
                   className="h-full w-full object-cover"
                   onError={(e) => {

@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assetUrl'
 import React, { useState, useEffect } from 'react'
 import { BaseGameScreen } from './BaseGameScreen'
 
@@ -195,7 +194,7 @@ export const MemoryCardsGame: React.FC<GameProps> = ({ onBack }) => {
                   >
                     {isOpen ? (
                       <img
-                        src={assetUrl(`/avatars/${card.avatarId}.jpg`)}
+                        src={`/avatars/${card.avatarId}.jpg`}
                         alt={`Avatar ${card.avatarId}`}
                         className="w-full h-full object-cover rounded-lg animate-fade-in"
                       />
