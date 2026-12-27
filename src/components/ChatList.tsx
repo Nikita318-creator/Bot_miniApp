@@ -1,3 +1,4 @@
+import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import { useState, useMemo } from 'react'
 import type { CharacterRecord, MessageRecord } from '@/types/chat'
 import { StoryModal } from './StoryModal'
@@ -8,6 +9,8 @@ interface ChatSummary {
 }
 
 interface ChatListProps {
+  locale?: Locale
+  onToggleLocale?: () => void
   chats: ChatSummary[]
   onSelectChat: (characterId: string) => void
 }
@@ -60,7 +63,7 @@ function getStoryPhotoForCharacter(characterId: string, avatarPath?: string): st
   return photoUrl
 }
 
-export function ChatList({ chats, onSelectChat }: ChatListProps) {
+export function ChatList({ chats, onSelectChat , locale = 'en', onToggleLocale }: ChatListProps) {
   // 2. Инициализируем из сохранённого значения
   const [activeTab, setActiveTab] = useState<CategoryTab>(sessionActiveTab)
   const [viewedStories, setViewedStories] = useState<Record<string, boolean>>({ ...sessionViewedStories })
@@ -131,7 +134,19 @@ export function ChatList({ chats, onSelectChat }: ChatListProps) {
   return (
     <div className="flex flex-1 flex-col overflow-y-auto bg-surface-dark select-none">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.06] px-6">
-        <h1 className="font-display text-xl font-bold text-white">Chats</h1>
+        <div className="flex items-center justify-between w-full">
+          <h1 className="font-display text-xl font-bold text-white">{TRANSLATIONS[locale].chats.title}</h1>
+          {onToggleLocale && (
+            <button
+              type="button"
+              onClick={onToggleLocale}
+              aria-label={TRANSLATIONS[locale].common.switchLang}
+              className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition"
+            >
+              {locale.toUpperCase()}
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Stories Bar */}
@@ -230,7 +245,7 @@ export function ChatList({ chats, onSelectChat }: ChatListProps) {
                   )}
                 </div>
                 <p className="mt-1 truncate text-sm text-white/40">
-                  {lastMessage ? lastMessage.content : 'No messages yet...'}
+                  {lastMessage ? lastMessage.content : TRANSLATIONS[locale].chats.empty}
                 </p>
               </div>
             </button>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -27,7 +28,9 @@ const TIC_TAC_TOE_RULES = `
 • Challenge Rule: The loser removes one item of choice!
 `
 
-export const TicTacToeGame: React.FC<GameProps> = ({ onBack }) => {
+export const TicTacToeGame: React.FC<GameProps> = ({
+  onBack }) => {
+  const isRu = detectInitialLocale() === 'ru'
   const [board, setBoard] = useState<BoardValue[]>(Array(9).fill(null))
   const [startingPlayer, setStartingPlayer] = useState<'X' | 'O'>('X')
   const [currentPlayer, setCurrentPlayer] = useState<'X' | 'O'>('X')
@@ -172,7 +175,7 @@ export const TicTacToeGame: React.FC<GameProps> = ({ onBack }) => {
       gameIndex={1}
       title="Tic-Tac-Toe"
       rulesText={TIC_TAC_TOE_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ score, updateScore }) => {
@@ -196,7 +199,7 @@ export const TicTacToeGame: React.FC<GameProps> = ({ onBack }) => {
                 </span>
               ) : (
                 <span className="text-sm font-medium text-white/60">
-                  {currentPlayer === 'X' ? 'Your Turn (X)' : 'AI Turn (O)'}
+                  {currentPlayer === 'X' ? (isRu ? 'Ваш ход (X)' : 'Your Turn (X)') : (isRu ? 'Ход ИИ (O)' : 'AI Turn (O)')}
                 </span>
               )}
             </div>
@@ -245,7 +248,7 @@ export const TicTacToeGame: React.FC<GameProps> = ({ onBack }) => {
               onClick={resetRound}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-98"
             >
-              {winner ? 'Next Round' : 'Restart Round'}
+              {winner ? (isRu ? 'Следующий раунд' : 'Next Round') : (isRu ? 'Начать заново' : 'Restart Round')}
             </button>
           </div>
         )

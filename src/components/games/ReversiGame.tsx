@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -37,7 +38,9 @@ const REVERSI_RULES = `
 
 const LOCAL_STORAGE_KEY = 'reversi_board_state'
 
-export const ReversiGame: React.FC<GameProps> = ({ onBack }) => {
+export const ReversiGame: React.FC<GameProps> = ({
+  onBack }) => {
+  const isRu = detectInitialLocale() === 'ru'
   const getInitialBoard = (): BoardState => {
     const b: BoardState = Array(64).fill(null)
     b[27] = 'WHITE'
@@ -334,19 +337,12 @@ export const ReversiGame: React.FC<GameProps> = ({ onBack }) => {
       gameIndex={2}
       title="Reversi"
       rulesText={REVERSI_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ score, updateScore }) => {
         ;(window as any).__updateGameScore = updateScore
         const roundNumber = score.wins + score.losses + score.draws + 1
-
-        const getDifficultyLabel = () => {
-          if (roundNumber <= 2) return 'Easy (Random)'
-          if (roundNumber <= 4) return 'Medium (2 Steps Ahead)'
-          if (roundNumber <= 6) return 'Hard (3 Steps Ahead) 🔥'
-          return 'Max Level (4 Steps Ahead) 😈'
-        }
 
         return (
           <div className="flex flex-col items-center justify-center gap-4 w-full max-w-md">
@@ -387,7 +383,7 @@ export const ReversiGame: React.FC<GameProps> = ({ onBack }) => {
             <div className="flex items-center justify-between w-full px-4 py-2 rounded-xl bg-slate-900/90 border border-white/10 shadow-lg">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded-full bg-slate-900 border border-slate-500 shadow-sm" />
-                <span className="text-xs font-bold text-white">You: {blackCount}</span>
+                <span className="text-xs font-bold text-white">{isRu ? "Вы" : "You"}: {blackCount}</span>
               </div>
 
               <div className="text-center">
@@ -397,7 +393,7 @@ export const ReversiGame: React.FC<GameProps> = ({ onBack }) => {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-white">AI: {whiteCount}</span>
+                <span className="text-xs font-bold text-white">{isRu ? "ИИ" : "AI"}: {whiteCount}</span>
                 <div className="w-4 h-4 rounded-full bg-white border border-slate-300 shadow-sm" />
               </div>
             </div>
@@ -467,7 +463,7 @@ export const ReversiGame: React.FC<GameProps> = ({ onBack }) => {
               onClick={resetRound}
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all active:scale-98"
             >
-              {winner ? 'Next Round' : 'Restart Board'}
+              {winner ? (isRu ? 'Следующий раунд' : 'Next Round') : (isRu ? 'Сбросить доску' : 'Restart Board')}
             </button>
           </div>
         )

@@ -135,3 +135,70 @@ export interface OnboardingOption {
       placeholder: 'Enter her name (e.g. Jessica, Chloe, Lexi)...',
     },
   ]
+import type { Locale } from '@/i18n/locale'
+
+export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
+  {
+    id: 1,
+    type: 'single',
+    title: 'Выбери взгляд',
+    subtitle: 'Каким взглядом она посмотрит на тебя, прежде чем прошептать секреты?',
+    avatar: '/photos/pic1.jpg',
+    options: [
+      { id: 'mysterious_purple', label: 'Загадочный фиолетовый', description: 'Глубокие гипнотические глаза, от которых невозможно отвести взгляд.' },
+      { id: 'glowing_red', label: 'Сияющий красный', description: 'Опасный страстный взгляд, обещающий незабываемый вечер.' },
+      { id: 'big_doe', label: 'Большие оленьи глаза', description: 'Невинные и нежные — так и просят взять всё под контроль.' },
+      { id: 'almond', label: 'Миндалевидные глаза', description: 'Дерзкий и уверенный взгляд, приковывающий всё внимание.' },
+    ],
+  },
+  {
+    id: 2,
+    type: 'single',
+    title: 'Выбери телосложение',
+    subtitle: 'Какой ты хочешь видеть свою идеальную девушку наедине?',
+    avatar: '/photos/pic2.jpg',
+    options: [
+      { id: 'petite', label: 'Хрупкая и миниатюрная', description: 'Изящная, которую хочется обнимать всю ночь.' },
+      { id: 'hourglass', label: 'Песочные часы', description: 'Тонкая талия, выразительные бёдра и идеальные линии.' },
+      { id: 'curvy', label: 'Пышные формы', description: 'Мягкая, эффектная и соблазнительная в нужных местах.' },
+      { id: 'fit', label: 'Спортивная', description: 'Подтянутый пресс и энергия, которая не заканчивается.' },
+    ],
+  },
+  {
+    id: 3,
+    type: 'single',
+    title: 'Выбери характер',
+    subtitle: 'Как она должна общаться с вами, когда остаётесь вдвоём?',
+    avatar: '/photos/pic3.jpg',
+    options: [
+      { id: 'playful', label: 'Игривая штучка', description: 'Флиртует, дразнит и любит отправлять провокационные сообщения.' },
+      { id: 'gentle', label: 'Нежная и преданная', description: 'Любит безусловно и ловит каждое твоё желание.' },
+      { id: 'arrogant', label: 'Доминирующая королева', description: 'Требовательная и уверенная, обожает дразнить до предела.' },
+      { id: 'shy', label: 'Скромняшка', description: 'Легко краснеет и постепенно раскрывает самые смелые стороны.' },
+    ],
+  },
+  {
+    id: 4,
+    type: 'single',
+    title: 'Определи её желания',
+    subtitle: 'Какая её главная цель поздними вечерами с тобой?',
+    avatar: '/photos/pic4.jpg',
+    options: [
+      { id: 'seduction', label: 'Чистый соблазн', description: 'Откровенные фото, голосовые без фильтров и игры разума.' },
+      { id: 'romance', label: 'Глубокая близость', description: 'Уютные ночные разговоры, душевная связь и страсть.' },
+      { id: 'wild', label: 'Без рамок и цензуры', description: 'Никаких запретных тем, смелые фантазии и ночной ролеплей.' },
+    ],
+  },
+  {
+    id: 5,
+    type: 'text',
+    title: 'Дай ей имя',
+    subtitle: 'Назови свою девушку мечты — она ждёт, когда ты позовёшь её.',
+    avatar: '/photos/pic5.jpg',
+    placeholder: 'Введи имя (например, Мира, Алиса, Хлоя)...',
+  },
+]
+
+export function getOnboardingSteps(locale: Locale): OnboardingStep[] {
+  return locale === 'ru' ? ONBOARDING_STEPS_RU : ONBOARDING_STEPS
+}

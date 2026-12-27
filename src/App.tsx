@@ -12,12 +12,23 @@ import { useChat } from '@/hooks/useChat'
 import { ttsService } from '@/services/ttsService'
 import { feedPool, friendsPool } from '@/components/feedVM'
 import type { CharacterRecord, MessageRecord, Character } from '@/types/chat'
+import { detectInitialLocale, saveLocale, type Locale } from '@/i18n/locale'
 
 export function App() {
+  const [locale, setLocale] = useState<Locale>(() => detectInitialLocale())
+  const toggleLocale = () =>
+    setLocale((prev) => {
+      const next: Locale = prev === 'ru' ? 'en' : 'ru'
+      saveLocale(next)
+      return next
+    })
+
   const [activeTab, setActiveTab] = useState<TabType>('chats')
   const [selectedCharId, setSelectedCharId] = useState<string | null>(null)
   const [characters, setCharacters] = useState<CharacterRecord[]>([])
-  const [summaries, setSummaries] = useState<Array<{ character: CharacterRecord; lastMessage?: MessageRecord }>>([])
+  const [summaries, setSummaries] = useState<
+    Array<{ character: CharacterRecord; lastMessage?: MessageRecord }>
+  >([])
 
   const [reelsSubTab, setReelsSubTab] = useState<'friends' | 'feed'>('friends')
   const [reels, setReels] = useState<ReelItem[]>([])
@@ -40,8 +51,11 @@ export function App() {
 
     const youtubeReels: ReelItem[] = targetPool.map((url, idx) => ({
       id: `${reelsSubTab}-reel-${idx}`,
-      url: url,
-      authorName: reelsSubTab === 'friends' ? `Friend #${(idx % 5) + 1}` : `Girlfriend #${(idx % 5) + 1}`,
+      url,
+      authorName:
+        reelsSubTab === 'friends'
+          ? `Friend #${(idx % 5) + 1}`
+          : `Girlfriend #${(idx % 5) + 1}`,
       authorAvatar: `/photos/pic${(idx % 10) + 1}.jpg`,
       likesCount: Math.floor(Math.random() * 800) + 100,
     }))
@@ -87,10 +101,10 @@ export function App() {
         <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
       </div>
 
-      <div className="flex flex-1 overflow-hidden relative">
+      <div className="relative flex flex-1 overflow-hidden">
         {selectedCharId ? (
           <>
-            {activeCharacter && <Sidebar character={activeCharacter} />}
+            {activeCharacter && <Sidebar character={activeCharacter} locale={locale} />}
             <main className="relative flex flex-1 flex-col">
               <ChatWindow
                 messages={messages}
@@ -108,12 +122,14 @@ export function App() {
                   setSelectedCharId(null)
                   loadSummariesAndReels()
                 }}
+                locale={locale}
               />
               <ChatInput
                 onSend={sendMessage}
                 disabled={isTyping || !isReady}
                 isAudioMode={isAudioMode}
                 avatar={activeCharacter?.avatar}
+                locale={locale}
               />
             </main>
           </>
@@ -123,6 +139,8 @@ export function App() {
               <ChatList
                 chats={summaries}
                 onSelectChat={(id) => setSelectedCharId(id)}
+                locale={locale}
+                onToggleLocale={toggleLocale}
               />
             )}
             {activeTab === 'create' && (
@@ -130,45 +148,46 @@ export function App() {
                 onSelectChat={(id) => {
                   setSelectedCharId(id)
                 }}
+                locale={locale}
               />
             )}
             {activeTab === 'reels' && (
-              <div className="relative flex-1 h-full w-full">
-                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-4 bg-black/50 backdrop-blur-md px-5 py-2 rounded-full border border-white/10 shadow-lg">
+              <div className="relative h-full w-full flex-1">
+                <div className="absolute top-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4 rounded-full border border-white/10 bg-black/50 px-5 py-2 shadow-lg backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => setReelsSubTab('friends')}
-                    className={`text-sm font-bold transition-all relative ${
+                    className={`relative text-sm font-bold transition-all ${
                       reelsSubTab === 'friends'
-                        ? 'text-white border-b-2 border-white pb-0.5'
+                        ? 'border-b-2 border-white pb-0.5 text-white'
                         : 'text-white/40 hover:text-white/80'
                     }`}
                   >
-                    Friends
+                    {locale === 'ru' ? 'Друзья' : 'Friends'}
                   </button>
                   <span className="text-white/20">|</span>
                   <button
                     type="button"
                     onClick={() => setReelsSubTab('feed')}
-                    className={`text-sm font-bold transition-all relative ${
+                    className={`relative text-sm font-bold transition-all ${
                       reelsSubTab === 'feed'
-                        ? 'text-white border-b-2 border-white pb-0.5'
+                        ? 'border-b-2 border-white pb-0.5 text-white'
                         : 'text-white/40 hover:text-white/80'
                     }`}
                   >
-                    Feed
+                    {locale === 'ru' ? 'Лента' : 'Feed'}
                   </button>
                 </div>
-                <ReelsView reels={reels} />
+                <ReelsView reels={reels} locale={locale} />
               </div>
             )}
-            {activeTab === 'games' && <GamesView />}
+            {activeTab === 'games' && <GamesView locale={locale} />}
           </>
         )}
       </div>
 
       {!selectedCharId && (
-        <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+        <TabBar activeTab={activeTab} onTabChange={setActiveTab} locale={locale} />
       )}
     </div>
   )

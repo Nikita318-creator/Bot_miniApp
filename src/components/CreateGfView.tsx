@@ -1,5 +1,6 @@
+import { type Locale } from '@/i18n/locale'
 import { localDb } from '@/services/storage/localStorageDb'
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { CreateGfModal } from './CreateGfModal'
 
 export interface CreatedGf {
@@ -13,6 +14,7 @@ export interface CreatedGf {
 }
 
 interface CreateGfViewProps {
+  locale?: Locale
   onSelectChat?: (characterId: string) => void
 }
 
@@ -28,7 +30,7 @@ const CREATIVE_DESCRIPTIONS = [
   "I saved a special warm smile just for you today~"
 ]
 
-export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
+export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps) {
   const [gfs, setGfs] = useState<CreatedGf[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
 
@@ -102,7 +104,7 @@ export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
     <div className="flex flex-1 flex-col p-6 overflow-y-auto bg-surface-dark/50 select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white font-display">Create Your Ideal GF</h1>
+          <h1 className="text-2xl font-bold text-white font-display">{locale === 'ru' ? 'Создай свою идеальную GF' : 'Create Your Ideal GF'}</h1>
           <p className="text-sm text-white/60">
             Design your dream companion, shape her personality, and start chatting
           </p>
@@ -113,7 +115,7 @@ export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
             onClick={() => setIsModalOpen(true)}
             className="rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition-all hover:scale-105 active:scale-95"
           >
-            + Create New
+            {locale === 'ru' ? '+ Создать новую' : '+ Create New'}
           </button>
         )}
       </div>
@@ -123,7 +125,7 @@ export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
           <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-pink-500/20 to-purple-600/20 flex items-center justify-center mb-4 ring-1 ring-pink-500/30">
             <span className="text-2xl">✨</span>
           </div>
-          <h2 className="text-xl font-bold text-white mb-2 font-display">No AI Girlfriends Created Yet</h2>
+          <h2 className="text-xl font-bold text-white mb-2 font-display">{locale === 'ru' ? 'Пока нет созданных AI-девушек' : 'No AI Girlfriends Created Yet'}</h2>
           <p className="text-sm text-white/40 max-w-md mb-6">
             You haven't created any AI girlfriends yet. Click the button below to build your first custom companion and start chatting!
           </p>
@@ -132,7 +134,7 @@ export function CreateGfView({ onSelectChat }: CreateGfViewProps) {
             onClick={() => setIsModalOpen(true)}
             className="rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-500/25 transition-all hover:scale-105 active:scale-95"
           >
-            + Create New Girlfriend
+            {locale === 'ru' ? '+ Создать новую девушку' : '+ Create New Girlfriend'}
           </button>
         </div>
       ) : (

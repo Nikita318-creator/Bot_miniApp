@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -46,7 +47,9 @@ const CHECKERS_RULES = `
 • Challenge Rule: The loser of the round takes off one item of clothing!
 `
 
-export const CheckersGame: React.FC<GameProps> = ({ onBack }) => {
+export const CheckersGame: React.FC<GameProps> = ({
+  onBack }) => {
+  const isRu = detectInitialLocale() === 'ru'
   const [board, setBoard] = useState<BoardState>(() => {
     const saved = localStorage.getItem(CHECKERS_STORAGE_KEY)
     if (saved) {
@@ -450,7 +453,7 @@ export const CheckersGame: React.FC<GameProps> = ({ onBack }) => {
       gameIndex={3}
       title="Checkers"
       rulesText={CHECKERS_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ score }) => {
@@ -478,7 +481,7 @@ export const CheckersGame: React.FC<GameProps> = ({ onBack }) => {
               ) : (
                 <div className="flex flex-col items-center">
                   <span className="text-sm font-medium text-white/60">
-                    {currentPlayer === 'player' ? 'Your Turn (Red)' : 'AI Turn (Dark)'}
+                    {currentPlayer === 'player' ? (isRu ? 'Ваш ход (Красные)' : 'Your Turn (Red)') : (isRu ? 'Ход ИИ (Тёмные)' : 'AI Turn (Dark)')}
                   </span>
                   <span className="text-[10px] text-white/30">
                     Quiet Moves: {halfMoveClock}/40
@@ -558,7 +561,7 @@ export const CheckersGame: React.FC<GameProps> = ({ onBack }) => {
               onClick={resetRound}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-98"
             >
-              {winner ? 'Next Round' : 'Restart Round'}
+              {winner ? (isRu ? 'Следующий раунд' : 'Next Round') : (isRu ? 'Начать заново' : 'Restart Round')}
             </button>
           </div>
         )

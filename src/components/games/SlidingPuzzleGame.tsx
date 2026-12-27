@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
+
+const isRu = detectInitialLocale() === 'ru'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -14,14 +17,15 @@ const SLIDING_PUZZLE_RULES = `
 • Progress is automatically saved so you can resume anytime.
 `
 
-export const SlidingPuzzleGame: React.FC<GameProps> = ({ onBack }) => {
+export const SlidingPuzzleGame: React.FC<GameProps> = ({
+  onBack }) => {
   return (
     <BaseGameScreen
       gameId="sliding_puzzle"
       gameIndex={3}
       title="Sliding Puzzle"
       rulesText={SLIDING_PUZZLE_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ score, updateScore }) => (
@@ -275,7 +279,7 @@ const PuzzleBoard: React.FC<PuzzleBoardProps> = ({ scoreWins, updateScore }) => 
           title="Hold to view target image"
         >
           <span className="text-base">👁️</span>
-          <span className="text-xs">Hold Peek</span>
+          <span className="text-xs">{isRu ? "Удерживайте для подсказки" : "Hold Peek"}</span>
         </button>
 
         {/* Primary Action Button */}

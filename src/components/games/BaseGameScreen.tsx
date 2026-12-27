@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { TRANSLATIONS, detectInitialLocale, type Locale } from '@/i18n/locale'
 
 export interface GameScore {
   wins: number
@@ -12,6 +13,7 @@ interface BaseGameScreenProps {
   title: string
   rulesText: string
   opponentName?: string
+  locale?: Locale
   onBack: () => void
   children?: (props: {
     score: GameScore
@@ -26,10 +28,14 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
   gameIndex,
   title,
   rulesText,
-  opponentName = 'AI Waifu',
+  opponentName,
+  locale,
   onBack,
   children,
 }) => {
+  const activeLocale: Locale = locale ?? detectInitialLocale()
+  const t = TRANSLATIONS[activeLocale].baseGame
+  const resolvedOpponent = opponentName ?? t.opponent
   const scoreStorageKey = `game_score_${gameId}`
   const [showRules, setShowRules] = useState(false)
 
@@ -72,7 +78,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
           onClick={onBack}
           className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-sm font-medium flex items-center gap-1.5 active:scale-95"
         >
-          <span>←</span> Back
+          <span>←</span> {t.back}
         </button>
 
         <h1 className="text-lg font-bold tracking-wide text-white">{title}</h1>
@@ -83,44 +89,40 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
             onClick={() => setShowRules(true)}
             className="px-3 py-1.5 rounded-xl bg-indigo-600/30 border border-indigo-500/40 hover:bg-indigo-600/50 flex items-center gap-1.5 text-xs font-bold text-indigo-300 transition-all active:scale-95 shadow-md"
           >
-            <span>ℹ️</span> Rules
+            <span>ℹ️</span> {t.rules}
           </button>
 
           <button
             onClick={resetScore}
             className="text-xs text-white/40 hover:text-white/80 transition-colors"
-            title="Reset stats"
-          >
-            Reset
-          </button>
+            title={t.resetStats}
+          >{t.reset}</button>
         </div>
       </header>
 
       {/* Persistent Scoreboard Panel */}
       <div className="px-4 py-2.5 bg-slate-900/50 border-b border-white/5 flex items-center justify-between shadow-inner z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center font-bold text-xs text-indigo-300 shadow-md">
-            YOU
-          </div>
+          <div className="w-9 h-9 rounded-full bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center font-bold text-xs text-indigo-300 shadow-md">{t.youLabel}</div>
           <div>
-            <p className="text-xs font-semibold text-white">Player</p>
-            <p className="text-xs text-emerald-400 font-bold">{score.wins} Wins</p>
+            <p className="text-xs font-semibold text-white">{t.player}</p>
+            <p className="text-xs text-emerald-400 font-bold">{score.wins} {t.wins}</p>
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-center px-4 py-1 rounded-xl bg-black/40 border border-white/10">
-          <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Score</span>
+          <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{t.score}</span>
           <span className="text-sm font-extrabold text-white">
             {score.wins} : {score.losses}
           </span>
           {score.draws > 0 && (
-            <span className="text-[9px] text-white/40">{score.draws} draws</span>
+            <span className="text-[9px] text-white/40">{score.draws} {t.draws}</span>
           )}
         </div>
 
         <div className="flex items-center gap-2.5">
           <div className="text-right">
-            <p className="text-xs font-semibold text-white">{opponentName}</p>
+            <p className="text-xs font-semibold text-white">{resolvedOpponent}</p>
             <p className="text-xs text-rose-400 font-bold">{score.losses} Wins</p>
           </div>
           <img
@@ -145,13 +147,13 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
               className="w-full h-full object-cover transition-all duration-500"
             />
             <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-rose-300">
-              Stage {photoIndex}/10
+              {t.stage} {photoIndex}/10
             </div>
           </div>
 
           <div className="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
             <p className="text-xs font-semibold text-rose-200 leading-relaxed">
-              "Ready for the challenge? The loser of the round takes off one item of clothing!"
+              "{t.challengeQuote}"
             </p>
           </div>
         </div>
@@ -163,7 +165,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
           <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl flex flex-col gap-4 relative">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <span>📖</span> {title} Rules
+                <span>📖</span> {title} {t.rulesSuffix}
               </h2>
               <button
                 onClick={() => setShowRules(false)}
@@ -178,9 +180,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
             <button
               onClick={() => setShowRules(false)}
               className="mt-2 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition-all active:scale-98"
-            >
-              Got it!
-            </button>
+            >{t.gotIt}</button>
           </div>
         </div>
       )}

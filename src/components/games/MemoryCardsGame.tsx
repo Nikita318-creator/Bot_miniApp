@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -25,7 +26,9 @@ const MEMORY_GAME_RULES = `
 • Challenge Rule: Defeat the AI Waifu by completing the memory grid to strip her down!
 `
 
-export const MemoryCardsGame: React.FC<GameProps> = ({ onBack }) => {
+export const MemoryCardsGame: React.FC<GameProps> = ({
+  onBack }) => {
+  const isRu = detectInitialLocale() === 'ru'
   const [cards, setCards] = useState<CardItem[]>([])
   const [flippedIndices, setFlippedIndices] = useState<number[]>([])
   const [isLocked, setIsLocked] = useState<boolean>(false)
@@ -137,7 +140,7 @@ export const MemoryCardsGame: React.FC<GameProps> = ({ onBack }) => {
       gameIndex={2}
       title="Memory Cards"
       rulesText={MEMORY_GAME_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ score, updateScore }) => {

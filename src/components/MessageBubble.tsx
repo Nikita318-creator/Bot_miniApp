@@ -1,6 +1,7 @@
 // src/components/MessageBubble.tsx
 
 import { useState, useEffect } from 'react'
+import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import type { Message } from '@/types/chat'
 import { PhotoModal } from './PhotoModal'
 import { ttsService } from '@/services/ttsService'
@@ -12,6 +13,7 @@ interface MessageBubbleProps {
   characterName: string
   characterAvatar: string
   onDelete?: (messageId: string) => void
+  locale?: Locale
 }
 
 interface ContextMenuPosition {
@@ -19,12 +21,8 @@ interface ContextMenuPosition {
   y: number
 }
 
-export function MessageBubble({
-  message,
-  characterName,
-  characterAvatar,
-  onDelete,
-}: MessageBubbleProps) {
+export function MessageBubble({ message, characterName, characterAvatar, onDelete, locale = 'en' }: MessageBubbleProps) {
+  const tm = TRANSLATIONS[locale].message
   const isUser = message.role === 'user'
   const [isPhotoOpen, setIsPhotoOpen] = useState(false)
   const [isVideoOpen, setIsVideoOpen] = useState(false)
@@ -189,7 +187,7 @@ export function MessageBubble({
                 {!hasSub && (
                   <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
                     <span className="text-2xl">🔒</span>
-                    <span className="text-xs font-semibold text-white/90">Click to Unlock Photo</span>
+                    <span className="text-xs font-semibold text-white/90">{tm.unlockPhoto}</span>
                   </div>
                 )}
               </div>
@@ -213,7 +211,7 @@ export function MessageBubble({
                 {!hasSub ? (
                   <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
                     <span className="text-2xl">🔒</span>
-                    <span className="text-xs font-semibold text-white/90">Click to Unlock Video</span>
+                    <span className="text-xs font-semibold text-white/90">{tm.unlockVideo}</span>
                   </div>
                 ) : (
                   <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors flex items-center justify-center">
@@ -266,7 +264,7 @@ export function MessageBubble({
                       ))}
                     </div>
                     <span className="text-[10px] font-medium text-white/40">
-                      {message.isAudioLoading || isLoading ? 'Voice message generating...' : 'Voice message'}
+                      {message.isAudioLoading || isLoading ? '{tm.voiceGenerating}' : tm.voiceMessage}
                     </span>
                   </div>
                 </div>
@@ -301,7 +299,7 @@ export function MessageBubble({
             onClick={handleCopy}
             className="flex w-full items-center justify-between px-3 py-2 text-left rounded-lg hover:bg-white/10 active:bg-white/20 transition-colors"
           >
-            <span>Copy</span>
+            <span>{tm.copy}</span>
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
@@ -313,7 +311,7 @@ export function MessageBubble({
             onClick={handleDelete}
             className="flex w-full items-center justify-between px-3 py-2 text-left text-red-400 rounded-lg hover:bg-red-500/10 active:bg-red-500/20 transition-colors"
           >
-            <span>Delete</span>
+            <span>{tm.delete}</span>
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>

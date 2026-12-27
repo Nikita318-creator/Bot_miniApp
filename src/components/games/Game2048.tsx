@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
 
 interface GameProps {
@@ -35,7 +36,9 @@ let tileIdCounter = 0
 
 const getRandomTileValue = () => (Math.random() < 0.9 ? 2 : 4)
 
-export const Game2048: React.FC<GameProps> = ({ onBack }) => {
+export const Game2048: React.FC<GameProps> = ({
+  onBack }) => {
+  const isRu = detectInitialLocale() === 'ru'
   const [tiles, setTiles] = useState<Tile[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY_2048)
     if (saved) {
@@ -321,7 +324,7 @@ export const Game2048: React.FC<GameProps> = ({ onBack }) => {
       gameIndex={1}
       title="2048"
       rulesText={GAME_RULES}
-      opponentName="AI Waifu"
+      opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
       {({ updateScore }) => {
@@ -417,7 +420,7 @@ export const Game2048: React.FC<GameProps> = ({ onBack }) => {
               onClick={initBoard}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-98"
             >
-              {gameWon || gameOver ? 'Play Again' : 'Restart Board'}
+              {gameWon || gameOver ? (isRu ? 'Сыграть ещё' : 'Play Again') : (isRu ? 'Сбросить доску' : 'Restart Board')}
             </button>
           </div>
         )

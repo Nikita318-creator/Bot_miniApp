@@ -12,6 +12,7 @@ import {
   getSystemPromptForMilf,
   getSystemPromptForEx,
 } from '@/constants/prompts'
+import { detectInitialLocale } from '@/i18n/locale'
 
 export type CharacterCategory = 'gf' | 'anime' | 'milf' | 'ex'
 
@@ -25,17 +26,17 @@ function cleanResponse(text: string): string {
   return text.replace(/\[video\]/g, '').replace(/\[photo\]/g, '').trim()
 }
 
-function getPromptForCharacter(category: CharacterCategory, layout: string): string {
+function getPromptForCharacter(category: CharacterCategory): string {
   switch (category) {
     case 'anime':
-      return getSystemPromptForAnime(layout)
+      return getSystemPromptForAnime(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
     case 'milf':
-      return getSystemPromptForMilf(layout)
+      return getSystemPromptForMilf(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
     case 'ex':
-      return getSystemPromptForEx(layout)
+      return getSystemPromptForEx(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
     case 'gf':
     default:
-      return getSystemPrompt(layout)
+      return getSystemPrompt(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
   }
 }
 
@@ -264,7 +265,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
         newAudioMode || lowerText === 'can you send voice messages'.toLowerCase()
 
       const category = getCharacterCategory(characterAvatar)
-      const dynamicPrompt = getPromptForCharacter(category, currentLayout)
+      const dynamicPrompt = getPromptForCharacter(category)
 
       const currentMessages = messagesRef.current
       const formattedHistory = formatChatHistory(currentMessages)

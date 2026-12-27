@@ -14,7 +14,7 @@ export function StoryModal({ character, photoUrl, onClose, onNext, onPrev }: Sto
   const [isPaused, setIsPaused] = useState(false)
 
   const isHoldingRef = useRef(false)
-  const holdTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const preventClickRef = useRef(false)
 
   // Данные для свайпа (Drag / Touch Swipe)

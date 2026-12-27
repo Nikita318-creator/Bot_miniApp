@@ -13,6 +13,7 @@ import {
 import { extractVideoId, feedPool } from './feedVM'
 import { subscriptionService } from '@/services/subscriptionService'
 import { BasePaywallModal } from './BasePaywallModal'
+import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
 declare global {
   interface Window {
@@ -31,6 +32,7 @@ export interface ReelItem {
 
 interface ReelsViewProps {
   reels?: ReelItem[]
+  locale?: Locale
 }
 
 const REALISTIC_NICKNAMES = [
@@ -102,7 +104,8 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
   }
 }
 
-export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [] }) => {
+export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], locale = 'en' }) => {
+  const tr = TRANSLATIONS[locale].reels
   const [items, setItems] = useState<ReelItem[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({})
@@ -312,7 +315,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [] }
         {items.map((reel, index) => (
           <ReelCard
             key={reel.id}
-            index={index}
             reel={reel}
             isFirst={index === 0}
             isActive={index === activeIndex}
@@ -324,6 +326,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [] }
             likesCount={likesCountMap[reel.id] ?? reel.likesCount ?? 0}
             onToggleLike={() => toggleLike(reel)}
             onError={(reason) => handleVideoError(index, reason)}
+            locale={locale}
           />
         ))}
       </div>
@@ -332,15 +335,16 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [] }
       <BasePaywallModal
         isOpen={isPaywallOpen}
         onClose={() => setIsPaywallOpen(false)}
-        title="Unlock Unlimited Reels"
+        title={tr.unlockTitle}
+        locale={locale}
       />
     </>
   )
 }
 
 interface ReelCardProps {
-  index: number
   reel: ReelItem
+  locale?: Locale
   isFirst: boolean
   isActive: boolean
   isApiReady: boolean
@@ -354,7 +358,6 @@ interface ReelCardProps {
 }
 
 const ReelCard: React.FC<ReelCardProps> = memo(({
-  index,
   reel,
   isFirst,
   isActive,
@@ -366,7 +369,9 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
   likesCount,
   onToggleLike,
   onError,
+  locale = 'en',
 }) => {
+  const hintText = TRANSLATIONS[locale].reels.scrollHint
   const videoId = extractVideoId(reel.url)
   const [previewUrl, setPreviewUrl] = useState<string>('')
   const [isIframeLoaded, setIsIframeLoaded] = useState(false)
@@ -579,7 +584,7 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
 
         {isFirst && isActive && showScrollHint && (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 bg-black/60 px-4 py-2 rounded-full backdrop-blur-md animate-bounce pointer-events-none transition-opacity duration-500 border border-white/10">
-            <span className="text-xs text-white/90 font-medium">Scroll or drag to change video</span>
+            <span className="text-xs text-white/90 font-medium">{hintText}</span>
             <ChevronDownIcon className="h-4 w-4 text-white/90" />
           </div>
         )}
