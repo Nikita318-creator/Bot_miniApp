@@ -21,7 +21,7 @@ export interface ProxyResponse {
     }
   }
 }
- 
+
 export type AIErrorCode =
   | 'invalidURL'
   | 'networkError'
@@ -62,14 +62,24 @@ export class AIError extends Error {
 
 // MARK: - 3. Сервис
 
-const FALLBACK_MOCK_TEXT = "о мой милый мальчик аоао я даже не знаю что тут ответить"
+function getFallbackMockText(): string {
+  const lang =
+    typeof navigator !== 'undefined' && navigator.language
+      ? navigator.language.toLowerCase()
+      : 'en'
+
+  if (lang.startsWith('ru')) {
+    return 'о мой милый мальчик, я даже не знаю, что тут ответить'
+  }
+  return "oh my sweet boy, I don't even know what to answer to that"
+}
 
 class AIService {
   // ИИ блин не удаляй эту хуетень - она мне нужна закоменченная:
   // private PROXY_URL_OLD_OLD = 'https://gemini-proxy-service-146241516955.us-central1.run.app/api/gemini-proxy'
   // private PROXY_URL_NEW_BUT_STILL_OLD = 'https://gemini-proxy-service-781607163553.us-central1.run.app/api/gemini-proxy'
 
-  private readonly proxyURL = "https://gemini-proxy-service-138319918962.us-central1.run.app/api/gemini-proxy"
+  private readonly proxyURL = 'https://gemini-proxy-service-138319918962.us-central1.run.app/api/gemini-proxy'
 
   private readonly appSecretToken = 'httpHeader_Vika2026_Ask123_HttpsNo'
 
@@ -77,8 +87,9 @@ class AIService {
     userMessage: string,
     systemPrompt: string,
   ): Promise<{ response: string }> {
+    const fallbackText = getFallbackMockText()
+
     try {
-      // 2. Fallback для автономной веб-версии
       let url: URL
       try {
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost'
@@ -114,7 +125,7 @@ class AIService {
 
       const rawText = await response.text()
       if (!rawText) {
-        return { response: FALLBACK_MOCK_TEXT }
+        return { response: fallbackText }
       }
 
       let proxyResponse: ProxyResponse
@@ -122,19 +133,17 @@ class AIService {
         proxyResponse = JSON.parse(rawText) as ProxyResponse
       } catch (error) {
         console.error('❌ RAW RESPONSE:', rawText)
-        return { response: FALLBACK_MOCK_TEXT }
+        return { response: fallbackText }
       }
 
       if (proxyResponse.response && proxyResponse.response.trim().length > 0) {
         return { response: proxyResponse.response.trim() }
       }
 
-      // Если в proxyResponse пустой response или прилетела ошибка — отдаём мок
-      return { response: FALLBACK_MOCK_TEXT }
-
+      return { response: fallbackText }
     } catch (err) {
       console.error('❌ AI Service error handled with fallback:', err)
-      return { response: FALLBACK_MOCK_TEXT }
+      return { response: fallbackText }
     }
   }
 }

@@ -1,4 +1,5 @@
-import { assetUrl } from "../utils/assetUrl";
+
+import { assetUrl } from '../utils/assetUrl'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Message } from '@/types/chat'
@@ -16,8 +17,77 @@ import {
 import { detectInitialLocale } from '@/i18n/locale'
 
 export type CharacterCategory = 'gf' | 'anime' | 'milf' | 'ex'
+export type MediaAction = 'photo' | 'video' | 'voice_on' | 'voice_off'
 
-const FALLBACK_MOCK_TEXT = "oh my sweet boy, I don't even know what to answer to that"
+function getFallbackMockText(locale: 'ru' | 'en'): string {
+  return locale === 'ru'
+    ? 'о мой милый мальчик, я даже не знаю, что тут ответить'
+    : "oh my sweet boy, I don't even know what to answer to that"
+}
+
+function normalizeText(text: string): string {
+  return text.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+function isVoiceOnRequest(text: string): boolean {
+  const t = normalizeText(text)
+  return (
+    t === 'can you send voice messages' ||
+    t === 'send voice messages' ||
+    t === 'можешь присылать голосовые' ||
+    t === 'присылай голосовые' ||
+    t === 'включи голосовые' ||
+    t.includes('voice messages') ||
+    t.includes('голосовы')
+  )
+}
+
+function isTextModeRequest(text: string): boolean {
+  const t = normalizeText(text)
+  return (
+    t === 'can you send text messages' ||
+    t === 'send text messages' ||
+    t === 'можешь писать текстом' ||
+    t === 'можешь писать текстом?' ||
+    t === 'пиши текстом' ||
+    t === 'выключи голосовые' ||
+    t.includes('text messages') ||
+    t.includes('текстов')
+  )
+}
+
+function isPhotoRequest(text: string): boolean {
+  const t = normalizeText(text)
+  return (
+    t === 'i want to see your photo' ||
+    t === 'show me your photo' ||
+    t === 'send a photo' ||
+    t === 'хочу увидеть твоё фото' ||
+    t === 'хочу увидеть твое фото' ||
+    t === 'пришли фото' ||
+    t === 'скинь фото' ||
+    t === 'дай фото'
+  )
+}
+
+function isVideoRequest(text: string): boolean {
+  const t = normalizeText(text)
+  return (
+    t === 'i want to get a video of you' ||
+    t === 'i want to see a video of you' ||
+    t === 'send a video' ||
+    t === 'get a video' ||
+    t === 'хочу видео с тобой' ||
+    t === 'хочу получить видео' ||
+    t === 'хочу увидеть твоё видео' ||
+    t === 'хочу увидеть твое видео' ||
+    t === 'пришли видео' ||
+    t === 'скинь видео' ||
+    t === 'дай видео' ||
+    t.includes('видео') ||
+    t.includes('video')
+  )
+}
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
@@ -27,17 +97,18 @@ function cleanResponse(text: string): string {
   return text.replace(/\[video\]/g, '').replace(/\[photo\]/g, '').trim()
 }
 
-function getPromptForCharacter(category: CharacterCategory): string {
+function getPromptForCharacter(category: CharacterCategory, locale: 'ru' | 'en'): string {
+  const promptLocale = locale === 'ru' ? 'ru-RU' : 'en-US'
   switch (category) {
     case 'anime':
-      return getSystemPromptForAnime(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
+      return getSystemPromptForAnime(promptLocale)
     case 'milf':
-      return getSystemPromptForMilf(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
+      return getSystemPromptForMilf(promptLocale)
     case 'ex':
-      return getSystemPromptForEx(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
+      return getSystemPromptForEx(promptLocale)
     case 'gf':
     default:
-      return getSystemPrompt(detectInitialLocale() === 'ru' ? 'ru-RU' : 'en-US')
+      return getSystemPrompt(promptLocale)
   }
 }
 
@@ -62,10 +133,9 @@ function getRandomGiftResponsePhoto(avatarPath?: string): string {
   if (category === 'anime') {
     const randomNum = Math.floor(Math.random() * 262) + 1
     return `https://raw.githubusercontent.com/uvarovn771-blip/anime_additional_pics/main/untitled/test${randomNum}.jpg`
-  } else {
-    const randomNum = Math.floor(Math.random() * 236) + 1
-    return `https://raw.githubusercontent.com/uvarovn771-blip/GF_photos/main/test${randomNum}.jpg`
   }
+  const randomNum = Math.floor(Math.random() * 236) + 1
+  return `https://raw.githubusercontent.com/uvarovn771-blip/GF_photos/main/test${randomNum}.jpg`
 }
 
 function getRandomPhotoForCharacter(avatarPath?: string): string {
@@ -93,25 +163,24 @@ function getRandomPhotoForCharacter(avatarPath?: string): string {
       if (blondeAvatars.includes(avatarNum)) {
         const randomNum = Math.floor(Math.random() * 124) + 1
         return assetUrl(`/photos/pic${randomNum}.jpg`)
-      } else if (brunetteAvatars.includes(avatarNum)) {
+      }
+      if (brunetteAvatars.includes(avatarNum)) {
         const randomNum = Math.floor(Math.random() * 115) + 1
         return assetUrl(`/photos/photo${randomNum}.jpg`)
-      } else {
-        const match = avatarPath?.match(/myGF(\d+)/i)
-
-        if (match) {
-          const num = parseInt(match[1], 10)
-
-          if (num >= 1 && num <= 8) {
-            const groupNum = Math.ceil(num / 2)
-            const randomPhotoNum = Math.floor(Math.random() * 15) + 1
-            return assetUrl(`/photos/MyGF_${groupNum}_${randomPhotoNum}.jpg`)
-          }
-        }
-
-        const randomNum = Math.floor(Math.random() * 124) + 1
-        return assetUrl(`/photos/pic${randomNum}.jpg`)
       }
+
+      const match = avatarPath?.match(/myGF(\d+)/i)
+      if (match) {
+        const num = parseInt(match[1], 10)
+        if (num >= 1 && num <= 8) {
+          const groupNum = Math.ceil(num / 2)
+          const randomPhotoNum = Math.floor(Math.random() * 15) + 1
+          return assetUrl(`/photos/MyGF_${groupNum}_${randomPhotoNum}.jpg`)
+        }
+      }
+
+      const randomNum = Math.floor(Math.random() * 124) + 1
+      return assetUrl(`/photos/pic${randomNum}.jpg`)
     }
   }
 }
@@ -141,11 +210,11 @@ function pickRandomUrl(list: string[]): string {
 async function resolveWorkingVideoUrl(candidates: string[]): Promise<string | undefined> {
   for (const url of candidates) {
     try {
-      const res = await fetch(url, { method: "HEAD" })
+      const res = await fetch(url, { method: 'HEAD' })
       if (!res.ok) continue
-      const len = Number(res.headers.get("content-length") || "0")
-      const type = (res.headers.get("content-type") || "").toLowerCase()
-      if (type.includes("text/plain") || (len > 0 && len < 1024)) continue
+      const len = Number(res.headers.get('content-length') || '0')
+      const type = (res.headers.get('content-type') || '').toLowerCase()
+      if (type.includes('text/plain') || (len > 0 && len < 1024)) continue
       return url
     } catch {
       // ignore CORS/network on HEAD and fallback
@@ -159,7 +228,7 @@ async function getVideoForCharacter(avatarPath?: string): Promise<string | undef
   const avatarNum = getAvatarNumber(avatarPath)
 
   let primaryPool = GITHUB_VIDEO_POOLS.blond
-  if (category === "anime") {
+  if (category === 'anime') {
     primaryPool = GITHUB_VIDEO_POOLS.anime
   } else if ([3, 5, 6, 8, 9].includes(avatarNum)) {
     primaryPool = GITHUB_VIDEO_POOLS.brunet
@@ -285,31 +354,120 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
     loadHistory()
   }, [activeCharacterId])
 
+  const sendMediaAction = useCallback(
+    async (action: MediaAction, displayLabel?: string) => {
+      if (!activeCharacterId) return
+
+      if (action === 'voice_on') {
+        setIsAudioMode(true)
+        if (displayLabel) {
+          const userMsg: Message = {
+            id: generateId(),
+            role: 'user',
+            content: displayLabel,
+            timestamp: new Date(),
+            characterId: activeCharacterId,
+          }
+          setMessages((prev) => [...prev, userMsg])
+          await persistMessage(userMsg, activeCharacterId)
+        }
+        return
+      }
+
+      if (action === 'voice_off') {
+        setIsAudioMode(false)
+        if (displayLabel) {
+          const userMsg: Message = {
+            id: generateId(),
+            role: 'user',
+            content: displayLabel,
+            timestamp: new Date(),
+            characterId: activeCharacterId,
+          }
+          setMessages((prev) => [...prev, userMsg])
+          await persistMessage(userMsg, activeCharacterId)
+        }
+        return
+      }
+
+      if (displayLabel) {
+        const userMsg: Message = {
+          id: generateId(),
+          role: 'user',
+          content: displayLabel,
+          timestamp: new Date(),
+          characterId: activeCharacterId,
+        }
+        setMessages((prev) => [...prev, userMsg])
+        await persistMessage(userMsg, activeCharacterId)
+      }
+
+      setIsTyping(true)
+
+      if (action === 'photo') {
+        await new Promise((r) => setTimeout(r, 1500))
+        const aiMessage: Message = {
+          id: generateId(),
+          role: 'assistant',
+          content: '',
+          timestamp: new Date(),
+          characterId: activeCharacterId,
+          imageUrl: getRandomPhotoForCharacter(characterAvatar),
+        }
+        setMessages((prev) => [...prev, aiMessage])
+        await persistMessage(aiMessage, activeCharacterId)
+        setIsTyping(false)
+        return
+      }
+
+      if (action === 'video') {
+        await new Promise((r) => setTimeout(r, 2000))
+        const videoUrl = await getVideoForCharacter(characterAvatar)
+        const aiMessage: Message = {
+          id: generateId(),
+          role: 'assistant',
+          content: '',
+          timestamp: new Date(),
+          characterId: activeCharacterId,
+          videoUrl,
+        }
+        setMessages((prev) => [...prev, aiMessage])
+        await persistMessage(aiMessage, activeCharacterId)
+        setIsTyping(false)
+      }
+    },
+    [activeCharacterId, characterAvatar]
+  )
+
   const sendMessage = useCallback(
     async (text: string) => {
       if (!activeCharacterId) return
 
+      const locale = detectInitialLocale() === 'ru' ? 'ru' : 'en'
+      const fallbackText = getFallbackMockText(locale)
       const currentLayout =
         typeof navigator !== 'undefined' && navigator.language
           ? navigator.language
-          : 'en-US'
+          : locale === 'ru'
+            ? 'ru-RU'
+            : 'en-US'
 
-      const lowerText = text.trim().toLowerCase()
       let newAudioMode = isAudioMode
+      const voiceOn = isVoiceOnRequest(text)
+      const textMode = isTextModeRequest(text)
 
-      if (lowerText === 'can you send voice messages'.toLowerCase()) {
+      if (voiceOn) {
         newAudioMode = true
         setIsAudioMode(true)
-      } else if (lowerText === 'can you send text messages'.toLowerCase()) {
+      } else if (textMode) {
         newAudioMode = false
         setIsAudioMode(false)
       }
 
-      const shouldBeAudio =
-        newAudioMode || lowerText === 'can you send voice messages'.toLowerCase()
+      const shouldBeAudio = newAudioMode || voiceOn
 
       const category = getCharacterCategory(characterAvatar)
-      const dynamicPrompt = getPromptForCharacter(category)
+      const dynamicPrompt = getPromptForCharacter(category, locale)
 
       const currentMessages = messagesRef.current
       const formattedHistory = formatChatHistory(currentMessages)
@@ -325,48 +483,17 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
       setMessages((prev) => [...prev, userMessage])
       await persistMessage(userMessage, activeCharacterId)
 
+      if (isPhotoRequest(text)) {
+        await sendMediaAction('photo')
+        return
+      }
+
+      if (isVideoRequest(text)) {
+        await sendMediaAction('video')
+        return
+      }
+
       setIsTyping(true)
-
-      // Прямой запрос фото
-      if (lowerText === 'i want to see your photo'.toLowerCase()) {
-        await new Promise((r) => setTimeout(r, 1500))
-
-        const imageUrl = getRandomPhotoForCharacter(characterAvatar)
-        const aiMessage: Message = {
-          id: generateId(),
-          role: 'assistant',
-          content: '',
-          timestamp: new Date(),
-          characterId: activeCharacterId,
-          imageUrl: imageUrl,
-        }
-
-        setMessages((prev) => [...prev, aiMessage])
-        await persistMessage(aiMessage, activeCharacterId)
-        setIsTyping(false)
-        return
-      }
-
-      // Прямой запрос видео
-      if (lowerText === 'i want to get a video of you'.toLowerCase()) {
-        await new Promise((r) => setTimeout(r, 2000))
-
-        const videoUrl = await getVideoForCharacter(characterAvatar)
-
-        const aiMessage: Message = {
-          id: generateId(),
-          role: 'assistant',
-          content: '',
-          timestamp: new Date(),
-          characterId: activeCharacterId,
-          videoUrl: videoUrl,
-        }
-
-        setMessages((prev) => [...prev, aiMessage])
-        await persistMessage(aiMessage, activeCharacterId)
-        setIsTyping(false)
-        return
-      }
 
       const ctx: RetryContext = {
         systemPrompt: dynamicPrompt,
@@ -399,7 +526,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             rawContent = rawContent.replace(/\[video\]/gi, '').trim()
           }
 
-          const finalContent = rawContent.length > 0 ? rawContent : FALLBACK_MOCK_TEXT
+          const finalContent = rawContent.length > 0 ? rawContent : fallbackText
 
           const aiMessageId = generateId()
 
@@ -409,8 +536,8 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             content: finalContent,
             timestamp: new Date(),
             characterId: activeCharacterId,
-            imageUrl: imageUrl,
-            videoUrl: videoUrl,
+            imageUrl,
+            videoUrl,
             isAudio: shouldBeAudio,
             isAudioLoading: shouldBeAudio,
           }
@@ -471,7 +598,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
       await persistMessage(errorMessage, activeCharacterId)
       setIsTyping(false)
     },
-    [activeCharacterId, characterAvatar, isAudioMode]
+    [activeCharacterId, characterAvatar, isAudioMode, sendMediaAction]
   )
 
   const sendImageMessage = useCallback(
@@ -482,7 +609,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
         id: generateId(),
         role: 'user',
         content: '',
-        imageUrl: imageUrl,
+        imageUrl,
         timestamp: new Date(),
         characterId: activeCharacterId,
       }
@@ -514,18 +641,14 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
   const deleteMessage = useCallback(
     async (messageId: string) => {
       if (!activeCharacterId) return
-
       setMessages((prev) => prev.filter((m) => m.id !== messageId))
     },
     [activeCharacterId]
   )
 
-  // ОЧИСТКА ИСТОРИИ ЧАТА ИЗ ЛОКАЛЬНОГО ХРАНИЛИЩА
   const clearHistory = useCallback(async () => {
     if (!activeCharacterId) return
-
     setMessages([])
-
     try {
       await localDb.clearCharacterHistory(activeCharacterId)
     } catch (err) {
@@ -539,6 +662,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
     isReady,
     isAudioMode,
     sendMessage,
+    sendMediaAction,
     sendImageMessage,
     deleteMessage,
     clearHistory,

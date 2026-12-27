@@ -9,13 +9,24 @@ import {
 export const DEFAULT_PROXY_URL =
   'https://gemini-proxy-service-138319918962.us-central1.run.app/api/gemini-proxy'
 
-const FALLBACK_MOCK_TEXT = "о мой милый мальчик аоао я даже не знаю что тут ответить"
+function getFallbackMockText(): string {
+  const lang =
+    typeof navigator !== 'undefined' && navigator.language
+      ? navigator.language.toLowerCase()
+      : 'en'
+
+  if (lang.startsWith('ru')) {
+    return 'о мой милый мальчик, я даже не знаю, что тут ответить'
+  }
+  return "oh my sweet boy, I don't even know what to answer to that"
+}
 
 export async function fetchAIResponse(
   params: FetchAIParams,
   authToken: string,
 ): Promise<FetchAIResult> {
   const { userMessage, systemPrompt, proxyUrl, useOnlyBillingApi } = params
+  const fallbackText = getFallbackMockText()
 
   try {
     let url: URL
@@ -53,7 +64,7 @@ export async function fetchAIResponse(
     const rawText = await response.text()
 
     if (!rawText) {
-      return { response: FALLBACK_MOCK_TEXT }
+      return { response: fallbackText }
     }
 
     let proxyResponse: ProxyResponse
@@ -61,7 +72,7 @@ export async function fetchAIResponse(
       proxyResponse = JSON.parse(rawText) as ProxyResponse
     } catch (error) {
       console.error('RAW RESPONSE:', rawText)
-      return { response: FALLBACK_MOCK_TEXT }
+      return { response: fallbackText }
     }
 
     console.log('proxyResponse:', proxyResponse)
@@ -75,10 +86,9 @@ export async function fetchAIResponse(
       }
     }
 
-    return { response: FALLBACK_MOCK_TEXT }
-
+    return { response: fallbackText }
   } catch (err) {
     console.error('❌ fetchAIResponse handled error with fallback:', err)
-    return { response: FALLBACK_MOCK_TEXT }
+    return { response: fallbackText }
   }
 }
