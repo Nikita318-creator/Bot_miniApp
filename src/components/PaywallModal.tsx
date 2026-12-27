@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
 interface PaywallModalProps {
@@ -7,9 +8,9 @@ interface PaywallModalProps {
 }
 
 const COIN_PACKS = [
-  { coins: 20, price: '$0.99', icon: '/photos/coin20.jpg' },
-  { coins: 100, price: '$2.99', icon: '/photos/coin100.jpg' },
-  { coins: 1000, price: '$4.99', icon: '/photos/coin1000.jpg' },
+  { coins: 20, price: '$0.99', icon: assetUrl('/photos/coin20.jpg') },
+  { coins: 100, price: '$2.99', icon: assetUrl('/photos/coin100.jpg') },
+  { coins: 1000, price: '$4.99', icon: assetUrl('/photos/coin1000.jpg') },
 ]
 
 export function PaywallModal({ onClose, onBuyCoins, locale = 'en' }: PaywallModalProps) {

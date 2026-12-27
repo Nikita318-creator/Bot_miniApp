@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 export interface OnboardingOption {
     id: string
     label: string
@@ -20,7 +21,7 @@ export interface OnboardingOption {
       type: 'single',
       title: 'Choose Her Eye Aesthetic',
       subtitle: 'What kind of look should she give you before she whispers her darkest secrets?',
-      avatar: '/photos/pic1.jpg',
+      avatar: assetUrl('/photos/pic1.jpg'),
       options: [
         {
           id: 'mysterious_purple',
@@ -49,7 +50,7 @@ export interface OnboardingOption {
       type: 'single',
       title: 'Select Her Body Type',
       subtitle: 'How do you want your ideal girl to look and feel when she is all yours?',
-      avatar: '/photos/pic2.jpg',
+      avatar: assetUrl('/photos/pic2.jpg'),
       options: [
         {
           id: 'petite',
@@ -78,7 +79,7 @@ export interface OnboardingOption {
       type: 'single',
       title: 'Pick Her Personality',
       subtitle: 'How should she talk to you in private when it is just the two of you?',
-      avatar: '/photos/pic3.jpg',
+      avatar: assetUrl('/photos/pic3.jpg'),
       options: [
         {
           id: 'playful',
@@ -107,7 +108,7 @@ export interface OnboardingOption {
       type: 'single',
       title: 'Define Her Desires',
       subtitle: 'What is her primary goal when spending late nights alone with you?',
-      avatar: '/photos/pic4.jpg',
+      avatar: assetUrl('/photos/pic4.jpg'),
       options: [
         {
           id: 'seduction',
@@ -131,7 +132,7 @@ export interface OnboardingOption {
       type: 'text',
       title: 'Give Her a Name',
       subtitle: 'Name your custom dream girl. She is waiting to hear you call her name...',
-      avatar: '/photos/pic5.jpg',
+      avatar: assetUrl('/photos/pic5.jpg'),
       placeholder: 'Enter her name (e.g. Jessica, Chloe, Lexi)...',
     },
   ]
@@ -143,7 +144,7 @@ export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
     type: 'single',
     title: 'Выбери взгляд',
     subtitle: 'Каким взглядом она посмотрит на тебя, прежде чем прошептать секреты?',
-    avatar: '/photos/pic1.jpg',
+    avatar: assetUrl('/photos/pic1.jpg'),
     options: [
       { id: 'mysterious_purple', label: 'Загадочный фиолетовый', description: 'Глубокие гипнотические глаза, от которых невозможно отвести взгляд.' },
       { id: 'glowing_red', label: 'Сияющий красный', description: 'Опасный страстный взгляд, обещающий незабываемый вечер.' },
@@ -156,7 +157,7 @@ export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
     type: 'single',
     title: 'Выбери телосложение',
     subtitle: 'Какой ты хочешь видеть свою идеальную девушку наедине?',
-    avatar: '/photos/pic2.jpg',
+    avatar: assetUrl('/photos/pic2.jpg'),
     options: [
       { id: 'petite', label: 'Хрупкая и миниатюрная', description: 'Изящная, которую хочется обнимать всю ночь.' },
       { id: 'hourglass', label: 'Песочные часы', description: 'Тонкая талия, выразительные бёдра и идеальные линии.' },
@@ -169,7 +170,7 @@ export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
     type: 'single',
     title: 'Выбери характер',
     subtitle: 'Как она должна общаться с вами, когда остаётесь вдвоём?',
-    avatar: '/photos/pic3.jpg',
+    avatar: assetUrl('/photos/pic3.jpg'),
     options: [
       { id: 'playful', label: 'Игривая штучка', description: 'Флиртует, дразнит и любит отправлять провокационные сообщения.' },
       { id: 'gentle', label: 'Нежная и преданная', description: 'Любит безусловно и ловит каждое твоё желание.' },
@@ -182,7 +183,7 @@ export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
     type: 'single',
     title: 'Определи её желания',
     subtitle: 'Какая её главная цель поздними вечерами с тобой?',
-    avatar: '/photos/pic4.jpg',
+    avatar: assetUrl('/photos/pic4.jpg'),
     options: [
       { id: 'seduction', label: 'Чистый соблазн', description: 'Откровенные фото, голосовые без фильтров и игры разума.' },
       { id: 'romance', label: 'Глубокая близость', description: 'Уютные ночные разговоры, душевная связь и страсть.' },
@@ -194,7 +195,7 @@ export const ONBOARDING_STEPS_RU: OnboardingStep[] = [
     type: 'text',
     title: 'Дай ей имя',
     subtitle: 'Назови свою девушку мечты — она ждёт, когда ты позовёшь её.',
-    avatar: '/photos/pic5.jpg',
+    avatar: assetUrl('/photos/pic5.jpg'),
     placeholder: 'Введи имя (например, Мира, Алиса, Хлоя)...',
   },
 ]

@@ -1,3 +1,4 @@
+import { assetUrl } from "./utils/assetUrl";
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect, useCallback } from 'react'
 import { ChatList } from '@/components/ChatList'
@@ -56,7 +57,7 @@ export function App() {
         reelsSubTab === 'friends'
           ? `Friend #${(idx % 5) + 1}`
           : `Girlfriend #${(idx % 5) + 1}`,
-      authorAvatar: `/photos/pic${(idx % 10) + 1}.jpg`,
+      authorAvatar: assetUrl(`/photos/pic${(idx % 10) + 1}.jpg`),
       likesCount: Math.floor(Math.random() * 800) + 100,
     }))
     setReels(youtubeReels)

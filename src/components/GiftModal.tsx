@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { useState, useEffect } from 'react'
 import { coinService } from '../services/coinService'
 import { PaywallModal } from './PaywallModal'
@@ -13,7 +14,7 @@ const GIFT_PRICES = [5, 6, 7, 10, 15, 20, 30, 40, 50, 100]
 const GIFTS = Array.from({ length: 10 }, (_, i) => ({
   id: i + 1,
   price: GIFT_PRICES[i],
-  imageUrl: `/photos/giftPrize${i + 1}.jpg`,
+  imageUrl: assetUrl(`/photos/giftPrize${i + 1}.jpg`),
 }))
 
 export function GiftModal({ onClose, onSelectGift, locale = 'en' }: GiftModalProps) {

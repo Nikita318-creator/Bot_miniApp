@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { type Locale } from '@/i18n/locale'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect } from 'react'
@@ -153,7 +154,7 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
                       alt={gf.name}
                       className="h-full w-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = '/avatars/1.jpg'
+                        e.currentTarget.src = assetUrl('/avatars/1.jpg')
                       }}
                     />
                   </div>

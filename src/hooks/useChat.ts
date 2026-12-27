@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { localDb } from '@/services/storage/localStorageDb'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Message } from '@/types/chat'
@@ -74,15 +75,15 @@ function getRandomPhotoForCharacter(avatarPath?: string): string {
   switch (category) {
     case 'anime': {
       const randomPhotoNum = Math.floor(Math.random() * 20) + 1
-      return `/photos/${avatarNum}_${randomPhotoNum}.jpg`
+      return assetUrl(`/photos/${avatarNum}_${randomPhotoNum}.jpg`)
     }
     case 'milf': {
       const randomPhotoNum = Math.floor(Math.random() * 15) + 1
-      return `/photos/${avatarNum}_${randomPhotoNum}.jpg`
+      return assetUrl(`/photos/${avatarNum}_${randomPhotoNum}.jpg`)
     }
     case 'ex': {
       const randomNum = Math.floor(Math.random() * 32) + 1
-      return `/photos/ex${randomNum}.jpg`
+      return assetUrl(`/photos/ex${randomNum}.jpg`)
     }
     case 'gf':
     default: {
@@ -91,10 +92,10 @@ function getRandomPhotoForCharacter(avatarPath?: string): string {
 
       if (blondeAvatars.includes(avatarNum)) {
         const randomNum = Math.floor(Math.random() * 124) + 1
-        return `/photos/pic${randomNum}.jpg`
+        return assetUrl(`/photos/pic${randomNum}.jpg`)
       } else if (brunetteAvatars.includes(avatarNum)) {
         const randomNum = Math.floor(Math.random() * 115) + 1
-        return `/photos/photo${randomNum}.jpg`
+        return assetUrl(`/photos/photo${randomNum}.jpg`)
       } else {
         const match = avatarPath?.match(/myGF(\d+)/i)
 
@@ -104,12 +105,12 @@ function getRandomPhotoForCharacter(avatarPath?: string): string {
           if (num >= 1 && num <= 8) {
             const groupNum = Math.ceil(num / 2)
             const randomPhotoNum = Math.floor(Math.random() * 15) + 1
-            return `/photos/MyGF_${groupNum}_${randomPhotoNum}.jpg`
+            return assetUrl(`/photos/MyGF_${groupNum}_${randomPhotoNum}.jpg`)
           }
         }
 
         const randomNum = Math.floor(Math.random() * 124) + 1
-        return `/photos/pic${randomNum}.jpg`
+        return assetUrl(`/photos/pic${randomNum}.jpg`)
       }
     }
   }

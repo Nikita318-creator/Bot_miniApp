@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 // src/components/ReelsView.tsx
 
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react'
@@ -80,7 +81,7 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
       id: `random-${Date.now()}-${indexOffset}`,
       url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       authorName: randomNick,
-      authorAvatar: `/photos/pic${(indexOffset % 10) + 1}.jpg`,
+      authorAvatar: assetUrl(`/photos/pic${(indexOffset % 10) + 1}.jpg`),
       likesCount: Math.floor(Math.random() * 800) + 100,
     }
   }
@@ -93,7 +94,7 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
     authorName = randomNick
   }
 
-  const authorAvatar = typeof raw === 'string' ? `/photos/pic${(indexOffset % 10) + 1}.jpg` : raw.authorAvatar
+  const authorAvatar = typeof raw === 'string' ? assetUrl(`/photos/pic${(indexOffset % 10) + 1}.jpg`) : raw.authorAvatar
 
   return {
     id: `reel-${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${indexOffset}`,

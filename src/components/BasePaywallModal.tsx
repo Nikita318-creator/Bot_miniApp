@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import React, { useState } from 'react'
 import { subscriptionService } from '@/services/subscriptionService'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
@@ -37,7 +38,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({ isOpen, onCl
         <div className="grid grid-cols-1 md:grid-cols-12 p-8 gap-8 items-center">
           <div className="md:col-span-5 flex flex-col items-center text-center md:items-start md:text-left">
             <div className="relative mb-4 h-28 w-28 overflow-hidden rounded-full border-2 border-white/10 shadow-lg">
-              <img src={'/avatars/1.jpg'} alt="Premium Companion" className="h-full w-full object-cover" />
+              <img src={assetUrl('/avatars/1.jpg')} alt="Premium Companion" className="h-full w-full object-cover" />
             </div>
             <h2 className="text-2xl font-bold leading-tight mb-4">{title || t.defaultTitle}</h2>
             <ul className="space-y-2 text-sm text-white/90 font-medium">

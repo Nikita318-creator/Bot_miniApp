@@ -1,3 +1,4 @@
+import { assetUrl } from "../../utils/assetUrl";
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { detectInitialLocale } from '@/i18n/locale'
 
@@ -61,7 +62,7 @@ const PuzzleBoard: React.FC<PuzzleBoardProps> = ({ scoreWins, updateScore }) => 
   const [isPeeking, setIsPeeking] = useState<boolean>(false)
 
   const isInitializedRef = useRef(false)
-  const puzzleImageUrl = `/avatars/${avatarIndex}.jpg`
+  const puzzleImageUrl = assetUrl(`/avatars/${avatarIndex}.jpg`)
 
   const checkSolved = (currentTiles: number[]) => {
     for (let i = 0; i < currentTiles.length; i++) {

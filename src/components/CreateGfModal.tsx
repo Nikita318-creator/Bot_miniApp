@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { useState } from 'react'
 import { getOnboardingSteps } from './onboardingData'
 import { CreatedGf } from './CreateGfView'
@@ -63,7 +64,7 @@ export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: Crea
       name: customName.trim(),
       role: answers[3] ? getRoleLabel(answers[3]) : t.defaultRole,
       category: 'AI Girls',
-      avatar: `/avatars/myGF${chosenAvatarNumber}.jpg`,
+      avatar: assetUrl(`/avatars/myGF${chosenAvatarNumber}.jpg`),
       status: 'Active',
       description: t.description
         .replace('{personality}', personality)
@@ -101,7 +102,7 @@ export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: Crea
           </div>
           <div className="px-8 pb-8 flex-1 flex flex-col items-center text-center overflow-y-auto">
             <div className="relative my-4 h-64 w-64 shrink-0 overflow-hidden rounded-3xl ring-4 ring-pink-500/30 shadow-2xl shadow-pink-500/20">
-              <img src={currentStep.avatar} alt={currentStep.title} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = '/photos/pic1.jpg' }} />
+              <img src={currentStep.avatar} alt={currentStep.title} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.src = assetUrl('/photos/pic1.jpg') }} />
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display mb-2">{currentStep.title}</h2>
             <p className="text-base sm:text-lg text-white/70 mb-8 max-w-xl">{currentStep.subtitle}</p>

@@ -1,3 +1,4 @@
+import { assetUrl } from "../../utils/assetUrl";
 import type { CharacterRecordLocal, MessageRecordLocal } from '@/vite-env'
 
 const KEYS = {
@@ -8,38 +9,38 @@ const KEYS = {
 
 const DEFAULT_CHARACTERS: CharacterRecordLocal[] = [
   // AI Girls (1-10)
-  { id: 'sakura', name: 'Sakura', avatar: '/avatars/1.jpg', mood: 'Missing you...' },
-  { id: 'yuki', name: 'Yuki', avatar: '/avatars/2.jpg', mood: 'Thinking about you...' },
-  { id: 'hana', name: 'Hana', avatar: '/avatars/3.jpg', mood: 'Wants to talk...' },
-  { id: 'rin', name: 'Rin', avatar: '/avatars/4.jpg', mood: 'Busy reading...' },
-  { id: 'asuka', name: 'Asuka', avatar: '/avatars/5.jpg', mood: 'Gaming right now...' },
-  { id: 'miku', name: 'Miku', avatar: '/avatars/6.jpg', mood: 'Listening to music...' },
-  { id: 'rei', name: 'Rei', avatar: '/avatars/7.jpg', mood: 'Stargazing...' },
-  { id: 'hinata', name: 'Hinata', avatar: '/avatars/8.jpg', mood: 'Cooking dinner...' },
-  { id: 'akane', name: 'Akane', avatar: '/avatars/9.jpg', mood: 'On a walk...' },
-  { id: 'kuro', name: 'Kuro', avatar: '/avatars/10.jpg', mood: 'Chilling...' },
+  { id: 'sakura', name: 'Sakura', avatar: assetUrl('/avatars/1.jpg'), mood: 'Missing you...' },
+  { id: 'yuki', name: 'Yuki', avatar: assetUrl('/avatars/2.jpg'), mood: 'Thinking about you...' },
+  { id: 'hana', name: 'Hana', avatar: assetUrl('/avatars/3.jpg'), mood: 'Wants to talk...' },
+  { id: 'rin', name: 'Rin', avatar: assetUrl('/avatars/4.jpg'), mood: 'Busy reading...' },
+  { id: 'asuka', name: 'Asuka', avatar: assetUrl('/avatars/5.jpg'), mood: 'Gaming right now...' },
+  { id: 'miku', name: 'Miku', avatar: assetUrl('/avatars/6.jpg'), mood: 'Listening to music...' },
+  { id: 'rei', name: 'Rei', avatar: assetUrl('/avatars/7.jpg'), mood: 'Stargazing...' },
+  { id: 'hinata', name: 'Hinata', avatar: assetUrl('/avatars/8.jpg'), mood: 'Cooking dinner...' },
+  { id: 'akane', name: 'Akane', avatar: assetUrl('/avatars/9.jpg'), mood: 'On a walk...' },
+  { id: 'kuro', name: 'Kuro', avatar: assetUrl('/avatars/10.jpg'), mood: 'Chilling...' },
 
   // Anime (11-20)
-  { id: 'anime_11', name: 'Nami', avatar: '/avatars/11.jpg', mood: 'Navigating...' },
-  { id: 'anime_12', name: 'Zero Two', avatar: '/avatars/12.jpg', mood: 'Darling~' },
-  { id: 'anime_13', name: 'Power', avatar: '/avatars/13.jpg', mood: 'Meowy is hungry' },
-  { id: 'anime_14', name: 'Makima', avatar: '/avatars/14.jpg', mood: 'Looking at you...' },
-  { id: 'anime_15', name: 'Marin', avatar: '/avatars/15.jpg', mood: 'Making cosplay!' },
-  { id: 'anime_16', name: 'Yor', avatar: '/avatars/16.jpg', mood: 'Cooking dinner...' },
-  { id: 'anime_17', name: 'Chika', avatar: '/avatars/17.jpg', mood: 'Playing board games' },
-  { id: 'anime_18', name: 'Megumin', avatar: '/avatars/18.jpg', mood: 'Charging explosion magic' },
-  { id: 'anime_19', name: 'Tohru', avatar: '/avatars/19.jpg', mood: 'Baking for you...' },
-  { id: 'anime_20', name: 'Shoko', avatar: '/avatars/20.jpg', mood: 'Reading a book' },
+  { id: 'anime_11', name: 'Nami', avatar: assetUrl('/avatars/11.jpg'), mood: 'Navigating...' },
+  { id: 'anime_12', name: 'Zero Two', avatar: assetUrl('/avatars/12.jpg'), mood: 'Darling~' },
+  { id: 'anime_13', name: 'Power', avatar: assetUrl('/avatars/13.jpg'), mood: 'Meowy is hungry' },
+  { id: 'anime_14', name: 'Makima', avatar: assetUrl('/avatars/14.jpg'), mood: 'Looking at you...' },
+  { id: 'anime_15', name: 'Marin', avatar: assetUrl('/avatars/15.jpg'), mood: 'Making cosplay!' },
+  { id: 'anime_16', name: 'Yor', avatar: assetUrl('/avatars/16.jpg'), mood: 'Cooking dinner...' },
+  { id: 'anime_17', name: 'Chika', avatar: assetUrl('/avatars/17.jpg'), mood: 'Playing board games' },
+  { id: 'anime_18', name: 'Megumin', avatar: assetUrl('/avatars/18.jpg'), mood: 'Charging explosion magic' },
+  { id: 'anime_19', name: 'Tohru', avatar: assetUrl('/avatars/19.jpg'), mood: 'Baking for you...' },
+  { id: 'anime_20', name: 'Shoko', avatar: assetUrl('/avatars/20.jpg'), mood: 'Reading a book' },
 
   // MILF (21-25)
-  { id: 'milf_21', name: 'Victoria', avatar: '/avatars/21.jpg', mood: 'Sipping wine...' },
-  { id: 'milf_22', name: 'Samantha', avatar: '/avatars/22.jpg', mood: 'In the office' },
-  { id: 'milf_23', name: 'Monica', avatar: '/avatars/23.jpg', mood: 'Relaxing at home' },
-  { id: 'milf_24', name: 'Beatrice', avatar: '/avatars/24.jpg', mood: 'Listening to jazz' },
-  { id: 'milf_25', name: 'Diana', avatar: '/avatars/25.jpg', mood: 'Working on art' },
+  { id: 'milf_21', name: 'Victoria', avatar: assetUrl('/avatars/21.jpg'), mood: 'Sipping wine...' },
+  { id: 'milf_22', name: 'Samantha', avatar: assetUrl('/avatars/22.jpg'), mood: 'In the office' },
+  { id: 'milf_23', name: 'Monica', avatar: assetUrl('/avatars/23.jpg'), mood: 'Relaxing at home' },
+  { id: 'milf_24', name: 'Beatrice', avatar: assetUrl('/avatars/24.jpg'), mood: 'Listening to jazz' },
+  { id: 'milf_25', name: 'Diana', avatar: assetUrl('/avatars/25.jpg'), mood: 'Working on art' },
 
   // Ex (26)
-  { id: 'ex_26', name: 'Chloe', avatar: '/avatars/26.jpg', mood: 'Up at 2 AM...' },
+  { id: 'ex_26', name: 'Chloe', avatar: assetUrl('/avatars/26.jpg'), mood: 'Up at 2 AM...' },
 ]
 
 function readJson<T>(key: string, fallback: T): T {

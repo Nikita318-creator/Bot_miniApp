@@ -1,3 +1,4 @@
+import { assetUrl } from "../../utils/assetUrl";
 import React, { useState, useEffect } from 'react'
 import { TRANSLATIONS, detectInitialLocale, type Locale } from '@/i18n/locale'
 
@@ -56,7 +57,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
   }, [score, scoreStorageKey])
 
   const photoIndex = Math.min(Math.max(score.wins + 1, 1), 11)
-  const currentPhotoUrl = `/photos/waifuGame${gameIndex}_${photoIndex}.jpg`
+  const currentPhotoUrl = assetUrl(`/photos/waifuGame${gameIndex}_${photoIndex}.jpg`)
 
   const updateScore = (result: 'win' | 'loss' | 'draw') => {
     setScore((prev) => {

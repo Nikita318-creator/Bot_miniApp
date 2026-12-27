@@ -1,3 +1,4 @@
+import { assetUrl } from "../../utils/assetUrl";
 import React, { useState, useEffect } from 'react'
 import { detectInitialLocale } from '@/i18n/locale'
 import { BaseGameScreen } from './BaseGameScreen'
@@ -197,7 +198,7 @@ export const MemoryCardsGame: React.FC<GameProps> = ({
                   >
                     {isOpen ? (
                       <img
-                        src={`/avatars/${card.avatarId}.jpg`}
+                        src={assetUrl(`/avatars/${card.avatarId}.jpg`)}
                         alt={`Avatar ${card.avatarId}`}
                         className="w-full h-full object-cover rounded-lg animate-fade-in"
                       />

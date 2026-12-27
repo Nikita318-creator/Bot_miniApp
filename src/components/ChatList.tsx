@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import { useState, useMemo } from 'react'
 import type { CharacterRecord, MessageRecord } from '@/types/chat'
@@ -50,13 +51,13 @@ function getStoryPhotoForCharacter(characterId: string, avatarPath?: string): st
 
   if (blondeAvatars.includes(avatarNum)) {
     const randomNum = Math.floor(Math.random() * 124) + 1
-    photoUrl = `/photos/pic${randomNum}.jpg`
+    photoUrl = assetUrl(`/photos/pic${randomNum}.jpg`)
   } else if (brunetteAvatars.includes(avatarNum)) {
     const randomNum = Math.floor(Math.random() * 115) + 1
-    photoUrl = `/photos/photo${randomNum}.jpg`
+    photoUrl = assetUrl(`/photos/photo${randomNum}.jpg`)
   } else {
     const randomNum = Math.floor(Math.random() * 124) + 1
-    photoUrl = `/photos/pic${randomNum}.jpg`
+    photoUrl = assetUrl(`/photos/pic${randomNum}.jpg`)
   }
 
   sessionStoryPhotos[characterId] = photoUrl

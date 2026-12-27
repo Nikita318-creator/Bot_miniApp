@@ -1,3 +1,4 @@
+import { assetUrl } from "../utils/assetUrl";
 import { useState } from 'react'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import {
@@ -20,12 +21,12 @@ interface GamesViewProps {
 }
 
 const GAMES_CONFIG: Array<{ id: string; coverUrl: string }> = [
-  { id: 'tic-tac-toe', coverUrl: '/photos/game1.jpg' },
-  { id: 'checkers', coverUrl: '/photos/game2.jpg' },
-  { id: 'reversi', coverUrl: '/photos/game3.jpg' },
-  { id: '2048', coverUrl: '/photos/game4.jpg' },
-  { id: 'sliding-puzzle', coverUrl: '/photos/game5.jpg' },
-  { id: 'memory-cards', coverUrl: '/photos/game6.jpg' },
+  { id: 'tic-tac-toe', coverUrl: assetUrl('/photos/game1.jpg') },
+  { id: 'checkers', coverUrl: assetUrl('/photos/game2.jpg') },
+  { id: 'reversi', coverUrl: assetUrl('/photos/game3.jpg') },
+  { id: '2048', coverUrl: assetUrl('/photos/game4.jpg') },
+  { id: 'sliding-puzzle', coverUrl: assetUrl('/photos/game5.jpg') },
+  { id: 'memory-cards', coverUrl: assetUrl('/photos/game6.jpg') },
 ]
 
 export function GamesView({ locale = 'en' }: GamesViewProps) {
