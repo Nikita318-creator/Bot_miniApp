@@ -4,7 +4,7 @@ import { resolve } from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: '/Bot_miniApp/',
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
