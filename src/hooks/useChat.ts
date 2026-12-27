@@ -115,28 +115,71 @@ function getRandomPhotoForCharacter(avatarPath?: string): string {
   }
 }
 
-async function getVideoForCharacter(avatarPath?: string): Promise<string | undefined> {
-  const category = getCharacterCategory(avatarPath)
+const GITHUB_VIDEO_POOLS = {
+  blond: Array.from(
+    { length: 94 },
+    (_, i) =>
+      `https://raw.githubusercontent.com/npanezai9-ux/vidiosAIGF/main/blondvid/blondVid${i + 1}.mp4`
+  ),
+  brunet: Array.from(
+    { length: 99 },
+    (_, i) =>
+      `https://raw.githubusercontent.com/npanezai9-ux/vidiosAIGF/main/brunetvid/brunetVid${i + 1}.mp4`
+  ),
+  anime: Array.from(
+    { length: 10 },
+    (_, i) =>
+      `https://raw.githubusercontent.com/uvarovn771-blip/anime_rol/main/rolVid${i + 11}.mp4`
+  ),
+}
 
-  switch (category) {
-    case 'anime': {
-      const randomNum = Math.floor(Math.random() * 10) + 1
-      return `/videos/anime/video${randomNum}.mp4`
-    }
-    case 'milf': {
-      const randomNum = Math.floor(Math.random() * 10) + 1
-      return `/videos/milf/video${randomNum}.mp4`
-    }
-    case 'ex': {
-      const randomNum = Math.floor(Math.random() * 10) + 1
-      return `/videos/ex/video${randomNum}.mp4`
-    }
-    case 'gf':
-    default: {
-      const randomNum = Math.floor(Math.random() * 10) + 1
-      return `/videos/real/video${randomNum}.mp4`
+function pickRandomUrl(list: string[]): string {
+  return list[Math.floor(Math.random() * list.length)]
+}
+
+async function resolveWorkingVideoUrl(candidates: string[]): Promise<string | undefined> {
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { method: "HEAD" })
+      if (!res.ok) continue
+      const len = Number(res.headers.get("content-length") || "0")
+      const type = (res.headers.get("content-type") || "").toLowerCase()
+      if (type.includes("text/plain") || (len > 0 && len < 1024)) continue
+      return url
+    } catch {
+      // ignore CORS/network on HEAD and fallback
     }
   }
+  return candidates[0]
+}
+
+async function getVideoForCharacter(avatarPath?: string): Promise<string | undefined> {
+  const category = getCharacterCategory(avatarPath)
+  const avatarNum = getAvatarNumber(avatarPath)
+
+  let primaryPool = GITHUB_VIDEO_POOLS.blond
+  if (category === "anime") {
+    primaryPool = GITHUB_VIDEO_POOLS.anime
+  } else if ([3, 5, 6, 8, 9].includes(avatarNum)) {
+    primaryPool = GITHUB_VIDEO_POOLS.brunet
+  } else if ([1, 2, 4, 7, 10].includes(avatarNum)) {
+    primaryPool = GITHUB_VIDEO_POOLS.blond
+  } else {
+    primaryPool = [
+      ...GITHUB_VIDEO_POOLS.blond,
+      ...GITHUB_VIDEO_POOLS.brunet,
+      ...GITHUB_VIDEO_POOLS.anime,
+    ]
+  }
+
+  const attempts = [
+    pickRandomUrl(primaryPool),
+    pickRandomUrl(primaryPool),
+    pickRandomUrl(GITHUB_VIDEO_POOLS.blond),
+    pickRandomUrl(GITHUB_VIDEO_POOLS.brunet),
+  ]
+
+  return resolveWorkingVideoUrl(attempts)
 }
 
 function formatChatHistory(messages: Message[]): string {
