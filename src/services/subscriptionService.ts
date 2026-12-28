@@ -8,6 +8,13 @@ export interface SubscriptionPlan {
   priceStars: number
 }
 
+export interface SubscriptionState {
+  active: boolean
+  priceStars: number
+  loaded: boolean
+  isChecking: boolean
+}
+
 export type SubscriptionDebugState = {
   initDataLen: number
   userId: number | null
@@ -15,22 +22,38 @@ export type SubscriptionDebugState = {
   lastStatus: string
 }
 
-class SubscriptionService {
-  private isSubscribed: boolean = false
-  private priceStars: number = 500
-  private loaded: boolean = false
-  private lastStatus: string = 'idle'
-  private listeners: Set<(active: boolean) => void> = new Set()
+type Listener = (state: SubscriptionState) => void
 
-  public subscribe(listener: (active: boolean) => void) {
+class SubscriptionService {
+  private isSubscribed = false
+  private priceStars = 500
+  private loaded = false
+  private isChecking = false
+  private lastStatus = 'idle'
+  private inflightCheck: Promise<boolean> | null = null
+  private inflightPurchase: Promise<boolean> | null = null
+  private listeners: Set<Listener> = new Set()
+
+  public getState(): SubscriptionState {
+    return {
+      active: this.isSubscribed,
+      priceStars: this.priceStars,
+      loaded: this.loaded,
+      isChecking: this.isChecking,
+    }
+  }
+
+  public subscribe(listener: Listener): () => void {
     this.listeners.add(listener)
+    listener(this.getState())
     return () => {
       this.listeners.delete(listener)
     }
   }
 
   private notify() {
-    this.listeners.forEach((fn) => fn(this.isSubscribed))
+    const snapshot = this.getState()
+    this.listeners.forEach((fn) => fn(snapshot))
   }
 
   private getInitData(): string {
@@ -59,110 +82,131 @@ class SubscriptionService {
     return this.loaded
   }
 
-  public async checkSubscriptionStatus(): Promise<boolean> {
-    const initData = this.getInitData()
-    if (!initData) {
-      this.lastStatus = 'empty_init_data'
-      this.isSubscribed = false
-      this.loaded = true
-      this.notify()
-      return false
+  public async checkSubscriptionStatus(force = false): Promise<boolean> {
+    if (this.inflightCheck && !force) {
+      return this.inflightCheck
     }
 
-    try {
-      const response = await fetch(STATUS_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ init_data: initData }),
-      })
-
-      const text = await response.text()
-      if (!response.ok) {
-        this.lastStatus = `http_${response.status}:${text}`
+    const run = async (): Promise<boolean> => {
+      const initData = this.getInitData()
+      if (!initData) {
+        this.lastStatus = 'empty_init_data'
+        this.isSubscribed = false
         this.loaded = true
+        this.isChecking = false
         this.notify()
-        return this.isSubscribed
+        return false
       }
 
-      const data = JSON.parse(text)
-      this.isSubscribed = Boolean(data.active)
-      if (typeof data.price_stars === 'number' && data.price_stars > 0) {
-        this.priceStars = data.price_stars
+      this.isChecking = true
+      this.notify()
+
+      try {
+        const response = await fetch(STATUS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ init_data: initData }),
+          cache: 'no-store',
+        })
+
+        const text = await response.text()
+        if (!response.ok) {
+          this.lastStatus = `http_${response.status}:${text}`
+          return this.isSubscribed
+        }
+
+        const data = JSON.parse(text) as { active?: unknown; price_stars?: unknown }
+        this.isSubscribed = Boolean(data.active)
+        if (typeof data.price_stars === 'number' && data.price_stars > 0) {
+          this.priceStars = data.price_stars
+        }
+        this.lastStatus = `ok:active=${this.isSubscribed}`
+        return this.isSubscribed
+      } catch (err) {
+        this.lastStatus = `fetch_error:${String(err)}`
+        return this.isSubscribed
+      } finally {
+        this.loaded = true
+        this.isChecking = false
+        this.inflightCheck = null
+        this.notify()
       }
-      this.lastStatus = `ok:active=${this.isSubscribed}`
-      this.loaded = true
-      this.notify()
-      return this.isSubscribed
-    } catch (err) {
-      this.lastStatus = `fetch_error:${String(err)}`
-      this.loaded = true
-      this.notify()
-      return this.isSubscribed
     }
+
+    this.inflightCheck = run()
+    return this.inflightCheck
   }
 
   public async purchasePlan(_planId: string = 'monthly', lang: string = 'en'): Promise<boolean> {
-    const tg = window.Telegram?.WebApp
-    const initData = this.getInitData()
-
-    if (!tg || !initData || typeof tg.openInvoice !== 'function') {
-      this.lastStatus = !initData ? 'pay_empty_init_data' : 'pay_no_open_invoice'
-      this.notify()
-      return false
+    if (this.inflightPurchase) {
+      return this.inflightPurchase
     }
 
-    try {
-      const response = await fetch(INVOICE_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ init_data: initData, lang }),
-      })
+    const run = async (): Promise<boolean> => {
+      const tg = window.Telegram?.WebApp
+      const initData = this.getInitData()
 
-      const text = await response.text()
-      if (!response.ok) {
-        this.lastStatus = `invoice_http_${response.status}:${text}`
+      if (!tg || !initData || typeof tg.openInvoice !== 'function') {
+        this.lastStatus = !initData ? 'pay_empty_init_data' : 'pay_no_open_invoice'
         this.notify()
         return false
       }
 
-      const data = JSON.parse(text)
-      const invoiceLink: string | undefined = data.invoice_link
-      if (!invoiceLink) {
-        this.lastStatus = 'invoice_missing_link'
-        this.notify()
-        return false
-      }
-
-      return await new Promise<boolean>((resolve) => {
-        tg.openInvoice(invoiceLink, async (status) => {
-          this.lastStatus = `invoice_status:${status}`
-          if (status === 'paid') {
-            for (let i = 0; i < 6; i++) {
-              const active = await this.checkSubscriptionStatus()
-              if (active) {
-                resolve(true)
-                return
-              }
-              await new Promise((r) => setTimeout(r, 1000))
-            }
-            this.isSubscribed = true
-            this.notify()
-            resolve(true)
-            return
-          }
-          this.notify()
-          resolve(false)
+      try {
+        const response = await fetch(INVOICE_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ init_data: initData, lang }),
+          cache: 'no-store',
         })
-      })
-    } catch (err) {
-      this.lastStatus = `pay_error:${String(err)}`
-      this.notify()
-      return false
+
+        const text = await response.text()
+        if (!response.ok) {
+          this.lastStatus = `invoice_http_${response.status}:${text}`
+          this.notify()
+          return false
+        }
+
+        const data = JSON.parse(text) as { invoice_link?: string }
+        if (!data.invoice_link) {
+          this.lastStatus = 'invoice_missing_link'
+          this.notify()
+          return false
+        }
+
+        const invoiceStatus = await new Promise<string>((resolve) => {
+          tg.openInvoice!(data.invoice_link!, (status) => resolve(status))
+        })
+
+        this.lastStatus = `invoice_status:${invoiceStatus}`
+        if (invoiceStatus !== 'paid') {
+          this.notify()
+          return false
+        }
+
+        const delays = [400, 800, 1200, 1800, 2500, 3500]
+        for (const delay of delays) {
+          const active = await this.checkSubscriptionStatus(true)
+          if (active) return true
+          await new Promise((r) => setTimeout(r, delay))
+        }
+
+        return await this.checkSubscriptionStatus(true)
+      } catch (err) {
+        this.lastStatus = `pay_error:${String(err)}`
+        this.notify()
+        return false
+      } finally {
+        this.inflightPurchase = null
+      }
     }
+
+    this.inflightPurchase = run()
+    return this.inflightPurchase
   }
 
   public async restorePurchases(): Promise<boolean> {
-    return this.checkSubscriptionStatus()
+    return this.checkSubscriptionStatus(true)
   }
 }
 

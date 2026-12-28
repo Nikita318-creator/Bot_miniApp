@@ -1,3 +1,4 @@
+
 // src/components/MessageBubble.tsx
 
 import { useState, useEffect } from 'react'
@@ -6,6 +7,7 @@ import type { Message } from '@/types/chat'
 import { PhotoModal } from './PhotoModal'
 import { ttsService } from '@/services/ttsService'
 import { subscriptionService } from '@/services/subscriptionService'
+import { useSubscription } from '@/hooks/useSubscription'
 import { BasePaywallModal } from './BasePaywallModal'
 
 interface MessageBubbleProps {
@@ -31,20 +33,16 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
   const [isLoading, setIsLoading] = useState(false)
   const [localAudioUrl, setLocalAudioUrl] = useState<string | undefined>(message.audioUrl)
 
-  // Статус подписки (пока моковый)
-  const hasSub = subscriptionService.hasSubscription
+  const { active: hasSub } = useSubscription()
 
-  // Стейт позиционирования контекстного меню
   const [contextMenu, setContextMenu] = useState<ContextMenuPosition | null>(null)
 
-  // Синхронизируем локальный URL
   useEffect(() => {
     if (message.audioUrl) {
       setLocalAudioUrl(message.audioUrl)
     }
   }, [message.audioUrl])
 
-  // Подписываемся на изменения состояния плеера
   useEffect(() => {
     const checkState = () => {
       setIsPlaying(ttsService.isPlaying(message.id))
@@ -56,7 +54,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
     }
   }, [message.id])
 
-  // Закрытие контекстного меню при любом внешнем клике или скролле
   useEffect(() => {
     const handleCloseMenu = () => setContextMenu(null)
     if (contextMenu) {
@@ -120,7 +117,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
     }
   }
 
-  // Обработчики открытия фото/видео с проверкой подписки
   const handlePhotoClick = () => {
     if (!hasSub) {
       setIsPaywallOpen(true)
@@ -170,7 +166,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                 : 'rounded-bl-md bg-bubble-ai text-white/90 ring-1 ring-white/[0.06]'
             }`}
           >
-            {/* Картинка */}
             {message.imageUrl && (
               <div
                 className="relative mb-2 overflow-hidden rounded-xl cursor-pointer hover:opacity-95 transition-opacity group"
@@ -193,7 +188,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
               </div>
             )}
 
-            {/* Видео */}
             {message.videoUrl && (
               <div
                 className="relative mb-2 overflow-hidden rounded-xl cursor-pointer group"
@@ -223,7 +217,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
               </div>
             )}
 
-            {/* Аудио Ячейка */}
             {message.isAudio ? (
               <div className="px-3 py-2 min-w-[220px]">
                 <div className="flex items-center gap-3">
@@ -264,7 +257,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                       ))}
                     </div>
                     <span className="text-[10px] font-medium text-white/40">
-                      {message.isAudioLoading || isLoading ? '{tm.voiceGenerating}' : tm.voiceMessage}
+                      {message.isAudioLoading || isLoading ? tm.voiceGenerating : tm.voiceMessage}
                     </span>
                   </div>
                 </div>
@@ -288,7 +281,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
         </div>
       </div>
 
-      {/* Выпадающее Контекстное Меню */}
       {contextMenu && (
         <div
           style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
@@ -319,7 +311,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
         </div>
       )}
 
-      {/* Полноэкранные модалки */}
       {isPhotoOpen && (
         <PhotoModal
           imageUrl={message.imageUrl || characterAvatar}
@@ -354,10 +345,13 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
         </div>
       )}
 
-      {/* Модалка Paywall при попытке зайти в платную зону */}
       <BasePaywallModal
         isOpen={isPaywallOpen}
         onClose={() => setIsPaywallOpen(false)}
+        onSuccessPurchase={() => {
+          subscriptionService.checkSubscriptionStatus(true)
+        }}
+        locale={locale}
       />
     </>
   )

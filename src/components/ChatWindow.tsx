@@ -1,9 +1,11 @@
+
 import { useRef, useEffect, useState } from 'react'
 import type { Message } from '@/types/chat'
 import { MessageBubble } from './MessageBubble'
 import { TypingIndicator } from './TypingIndicator'
 import { PhotoModal } from './PhotoModal'
 import { GiftModal } from '@/components/GiftModal'
+import { useSubscription } from '@/hooks/useSubscription'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
 interface ChatWindowProps {
@@ -11,6 +13,7 @@ interface ChatWindowProps {
   characterName: string
   characterAvatar: string
   isTyping: boolean
+  hasSubscription?: boolean
   onBack: () => void
   onSendGift?: (giftUrl: string) => void
   onDeleteMessage?: (id: string) => void
@@ -18,12 +21,31 @@ interface ChatWindowProps {
   locale?: Locale
 }
 
-export function ChatWindow({ messages, characterName, characterAvatar, isTyping, onBack, onSendGift, onDeleteMessage, onClearHistory, locale = 'en' }: ChatWindowProps) {
+export function ChatWindow({
+  messages,
+  characterName,
+  characterAvatar,
+  isTyping,
+  hasSubscription: hasSubscriptionProp,
+  onBack,
+  onSendGift,
+  onDeleteMessage,
+  onClearHistory,
+  locale = 'en',
+}: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false)
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false)
   const [isClearAlertOpen, setIsClearAlertOpen] = useState(false)
   const t = TRANSLATIONS[locale].chat
+  const sub = useSubscription()
+  const hasSubscription = hasSubscriptionProp ?? sub.active
+
+  useEffect(() => {
+    if (!hasSubscription) {
+      setIsGiftModalOpen(false)
+    }
+  }, [hasSubscription])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -65,7 +87,9 @@ export function ChatWindow({ messages, characterName, characterAvatar, isTyping,
             </div>
           </div>
           <div className="flex gap-2">
-            <HeaderButton icon="🎁" label={t.gift} onClick={() => setIsGiftModalOpen(true)} />
+            {hasSubscription && (
+              <HeaderButton icon="🎁" label={t.gift} onClick={() => setIsGiftModalOpen(true)} />
+            )}
             <HeaderButton icon="🗑️" label={t.clearHistory} onClick={() => setIsClearAlertOpen(true)} />
           </div>
         </header>
@@ -85,7 +109,9 @@ export function ChatWindow({ messages, characterName, characterAvatar, isTyping,
         </div>
       </div>
       {isAvatarModalOpen && <PhotoModal imageUrl={characterAvatar} onClose={() => setIsAvatarModalOpen(false)} />}
-      {isGiftModalOpen && <GiftModal onClose={() => setIsGiftModalOpen(false)} onSelectGift={(giftUrl) => onSendGift?.(giftUrl)} />}
+      {isGiftModalOpen && hasSubscription && (
+        <GiftModal onClose={() => setIsGiftModalOpen(false)} onSelectGift={(giftUrl) => onSendGift?.(giftUrl)} locale={locale} />
+      )}
       {isClearAlertOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
           <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/15 bg-slate-900/90 p-6 text-center shadow-2xl backdrop-blur-2xl transition-all animate-in zoom-in-95 duration-200">

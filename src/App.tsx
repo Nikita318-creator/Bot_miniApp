@@ -10,6 +10,7 @@ import { CreateGfView } from '@/components/CreateGfView'
 import { ReelsView, ReelItem } from '@/components/ReelsView'
 import { GamesView } from '@/components/GamesView'
 import { useChat } from '@/hooks/useChat'
+import { useSubscription } from '@/hooks/useSubscription'
 import { ttsService } from '@/services/ttsService'
 import { subscriptionService } from '@/services/subscriptionService'
 import { feedPool, friendsPool } from '@/components/feedVM'
@@ -24,6 +25,8 @@ export function App() {
       saveLocale(next)
       return next
     })
+
+  const { active: hasSubscription } = useSubscription()
 
   const [activeTab, setActiveTab] = useState<TabType>('chats')
   const [selectedCharId, setSelectedCharId] = useState<string | null>(null)
@@ -52,6 +55,20 @@ export function App() {
     window.Telegram?.WebApp?.ready?.()
     window.Telegram?.WebApp?.expand?.()
     subscriptionService.checkSubscriptionStatus()
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        subscriptionService.checkSubscriptionStatus(true)
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleResume)
+    window.addEventListener('focus', handleResume)
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleResume)
+      window.removeEventListener('focus', handleResume)
+    }
   }, [])
 
   const loadSummariesAndReels = useCallback(async () => {
@@ -119,6 +136,7 @@ export function App() {
                 characterName={activeCharacter?.name || ''}
                 characterAvatar={activeCharacter?.avatar || ''}
                 isTyping={isTyping}
+                hasSubscription={hasSubscription}
                 onSendGift={sendImageMessage}
                 onDeleteMessage={deleteMessage}
                 onClearHistory={async () => {
