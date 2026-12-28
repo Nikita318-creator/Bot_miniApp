@@ -6,6 +6,7 @@ import type { Message } from '@/types/chat'
 import { aiService } from '@/services/ai/aiService'
 import { AIError } from '@/services/ai/types'
 import { ttsService } from '@/services/ttsService'
+import { messageLimitService } from '@/services/messageLimitService'
 import {
   GENERIC_ERROR_TEXT,
   RATE_LIMIT_ERROR_TEXT,
@@ -328,6 +329,8 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
         return
       }
 
+      void messageLimitService.syncFromServer()
+
       try {
         const dbRecords = await localDb.getMessagesByCharacter(activeCharacterId)
         if (Array.isArray(dbRecords)) {
@@ -442,6 +445,9 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
   const sendMessage = useCallback(
     async (text: string) => {
       if (!activeCharacterId) return
+
+      const quota = await messageLimitService.consumeOnServer()
+      if (!quota.allowed) return
 
       const locale = detectInitialLocale() === 'ru' ? 'ru' : 'en'
       const fallbackText = getFallbackMockText(locale)

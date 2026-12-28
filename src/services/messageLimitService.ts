@@ -1,35 +1,64 @@
-// src/services/messageLimitService.ts
 import { subscriptionService } from './subscriptionService'
 
 const DAILY_LIMIT = 10
-const STORAGE_KEY_COUNT = 'daily_message_count'
-const STORAGE_KEY_DATE = 'daily_message_date'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+
+interface QuotaResponse {
+  ok?: boolean
+  active?: boolean
+  unlimited?: boolean
+  used?: number
+  remaining?: number
+  limit?: number
+}
 
 class MessageLimitService {
-  private getTodayString(): string {
-    const today = new Date()
-    return today.toISOString().split('T')[0]
+  private cachedUsed = 0
+  private cachedRemaining = DAILY_LIMIT
+  private cachedLimit = DAILY_LIMIT
+
+  private getInitData(): string {
+    return window.Telegram?.WebApp?.initData || ''
+  }
+
+  private async postJson<T>(path: string): Promise<{ status: number; data: T | null }> {
+    const initData = this.getInitData()
+    if (!initData) return { status: 0, data: null }
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ init_data: initData }),
+    })
+    const data = (await res.json().catch(() => null)) as T | null
+    return { status: res.status, data }
+  }
+
+  public async syncFromServer(): Promise<number> {
+    const { status, data } = await this.postJson<QuotaResponse>('/api/messages/quota')
+    if (status === 200 && data?.ok) {
+      this.cachedLimit = Number(data.limit ?? DAILY_LIMIT)
+      this.cachedUsed = Number(data.used ?? 0)
+      this.cachedRemaining = Number(data.remaining ?? Math.max(0, this.cachedLimit - this.cachedUsed))
+    }
+    return this.cachedUsed
   }
 
   public getTodayCount(): number {
-    const savedDate = localStorage.getItem(STORAGE_KEY_DATE)
-    const today = this.getTodayString()
-
-    if (savedDate !== today) {
-      localStorage.setItem(STORAGE_KEY_DATE, today)
-      localStorage.setItem(STORAGE_KEY_COUNT, '0')
-      return 0
-    }
-
-    const countStr = localStorage.getItem(STORAGE_KEY_COUNT)
-    return countStr ? parseInt(countStr, 10) : 0
+    return this.cachedUsed
   }
 
-  public incrementCount(): number {
-    const currentCount = this.getTodayCount()
-    const newCount = currentCount + 1
-    localStorage.setItem(STORAGE_KEY_COUNT, newCount.toString())
-    return newCount
+  public async consumeOnServer(): Promise<{ allowed: boolean; quotaExceeded: boolean }> {
+    if (subscriptionService.getState().active || subscriptionService.hasSubscription) {
+      return { allowed: true, quotaExceeded: false }
+    }
+    const { status, data } = await this.postJson<QuotaResponse>('/api/messages/consume')
+    if (data && typeof data.used === 'number') this.cachedUsed = data.used
+    if (data && typeof data.remaining === 'number') this.cachedRemaining = data.remaining
+    if (data && typeof data.limit === 'number') this.cachedLimit = data.limit
+
+    if (status === 200 && data?.ok) return { allowed: true, quotaExceeded: false }
+    if (status === 409) return { allowed: false, quotaExceeded: true }
+    return { allowed: false, quotaExceeded: false }
   }
 
   public isAudioMessagePrompt(message: string): boolean {
@@ -37,20 +66,9 @@ class MessageLimitService {
   }
 
   public shouldShowPaywall(message: string): boolean {
-    if (subscriptionService.getState().active || subscriptionService.hasSubscription) {
-      return false
-    }
-
-    if (this.isAudioMessagePrompt(message)) {
-      return true
-    }
-
-    const currentCount = this.getTodayCount()
-    if (currentCount >= DAILY_LIMIT) {
-      return true
-    }
-
-    return false
+    if (subscriptionService.getState().active || subscriptionService.hasSubscription) return false
+    if (this.isAudioMessagePrompt(message)) return true
+    return this.cachedRemaining <= 0 || this.cachedUsed >= this.cachedLimit
   }
 }
 
