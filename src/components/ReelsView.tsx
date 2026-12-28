@@ -213,7 +213,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     }
 
     const sh = containerRef.current.scrollHeight
-    if (newIndex >= items.length - 3 && sh !== lastAppendHeightRef.current) {
+    if (!isAutoScrollingRef.current && newIndex >= items.length - 3 && sh !== lastAppendHeightRef.current) {
       lastAppendHeightRef.current = sh
       appendMoreItems()
     }
@@ -288,14 +288,8 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
 
   const handleVideoError = useCallback(
     (failedIndex: number, reason: string) => {
-      const now = Date.now()
-      const prev = lastErrorSkipRef.current
-      if (prev.index === failedIndex && now - prev.time < 2500) return
-      if (now - prev.time < 900) return
-      lastErrorSkipRef.current = { time: now, index: failedIndex }
-
       console.warn(`🚨 [ReelsView] Auto-skipping video at index [${failedIndex}]. Reason: ${reason}`)
-      if (items.length < 30) {
+      if (!isAutoScrollingRef.current) {
         appendMoreItems()
       }
 
@@ -307,16 +301,18 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         }
         const height = containerRef.current.clientHeight
         isAutoScrollingRef.current = true
-        containerRef.current.scrollTo({
-          top: nextIndex * height,
-          behavior: isTgDesktop ? 'auto' : 'smooth',
-        })
+        if (!isTgDesktop) {
+          containerRef.current.scrollTo({
+            top: nextIndex * height,
+            behavior: 'smooth',
+          })
+        }
         window.setTimeout(() => {
           isAutoScrollingRef.current = false
-        }, 700)
+        }, 500)
       }
     },
-    [appendMoreItems, hasSubscription, isTgDesktop, items.length]
+    [appendMoreItems, hasSubscription, isTgDesktop]
   )
 
   const toggleLike = useCallback(
@@ -385,16 +381,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         ))}
       </div>
 
-      {/* TG_DEBUG_OVERLAY */}
-      <div className="pointer-events-none fixed top-14 left-2 z-50 max-w-[92vw] rounded bg-black/85 p-2 font-mono text-[10px] leading-tight text-lime-300 border border-lime-500/40">
-        <div>platform: {String((window as any)?.Telegram?.WebApp?.platform ?? 'none')}</div>
-        <div>ver: {String((window as any)?.Telegram?.WebApp?.version ?? 'none')}</div>
-        <div>idx: {activeIndex} / items: {items.length}</div>
-        <div>
-          h:{containerRef.current?.clientHeight ?? 0} sh:{containerRef.current?.scrollHeight ?? 0} st:{Math.round(containerRef.current?.scrollTop ?? 0)}
-        </div>
-        <div className="truncate">ua: {typeof navigator !== 'undefined' ? navigator.userAgent : ''}</div>
-      </div>
       <BasePaywallModal
         isOpen={isPaywallOpen}
         onClose={() => setIsPaywallOpen(false)}
