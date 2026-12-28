@@ -146,7 +146,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
           {children && children({ score, updateScore, resetScore, currentPhotoUrl })}
         </div>
 
-        <div className="flex flex-col w-full max-w-md lg:w-80 lg:max-w-none min-h-[430px] h-[58dvh] sm:h-[62dvh] lg:h-full lg:max-h-[600px] rounded-2xl bg-slate-900/85 border border-white/10 p-3 shadow-2xl backdrop-blur-xl shrink-0">
+        <div className="flex flex-col w-screen max-w-none lg:w-80 lg:h-full lg:max-h-[600px] rounded-none lg:rounded-2xl bg-slate-900/85 border-y lg:border border-white/10 p-2 sm:p-3 shadow-2xl backdrop-blur-xl shrink-0">
           <div className="flex items-center justify-between px-2 pb-2 text-xs text-rose-200/90 shrink-0">
             <span className="font-semibold truncate">{resolvedOpponent}</span>
             <span className="px-2 py-0.5 rounded-full bg-black/60 border border-white/10 text-[10px] font-bold text-rose-300 shrink-0">
@@ -154,15 +154,15 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
             </span>
           </div>
 
-          <div className="relative flex-1 min-h-[260px] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-800">
+          <div className="relative w-full aspect-square lg:aspect-auto lg:flex-1 rounded-xl overflow-hidden border border-white/10 bg-slate-950 flex items-center justify-center">
             <img
               src={currentPhotoUrl}
               alt={resolvedOpponent}
-              className="w-full h-full object-cover object-top transition-all duration-500"
+              className="w-full h-full object-contain object-center transition-all duration-500"
             />
           </div>
 
-          <div className="mt-2.5 h-[24%] min-h-[76px] max-h-[130px] px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center overflow-y-auto shrink-0">
+          <div className="mt-2.5 min-h-[76px] max-h-[130px] px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center overflow-y-auto shrink-0">
             <p className="text-xs leading-snug font-medium text-rose-200 text-center">
               "{t.challengeQuote}"
             </p>
