@@ -55,6 +55,7 @@ export function App() {
   useEffect(() => {
     window.Telegram?.WebApp?.ready?.()
     window.Telegram?.WebApp?.expand?.()
+    ;(window.Telegram?.WebApp as { disableVerticalSwipes?: () => void } | undefined)?.disableVerticalSwipes?.()
     subscriptionService.checkSubscriptionStatus()
     coinService.fetchBalance()
 
@@ -123,7 +124,7 @@ export function App() {
     : null
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-black text-white">
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-accent-glow/10 blur-3xl" />
         <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
@@ -132,7 +133,7 @@ export function App() {
       <div className="relative flex flex-1 overflow-hidden">
         {selectedCharId ? (
           <>
-            <main className="relative flex flex-1 flex-col">
+            <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
               <ChatWindow
                 messages={messages}
                 characterName={activeCharacter?.name || ''}

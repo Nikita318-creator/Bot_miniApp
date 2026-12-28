@@ -153,7 +153,7 @@ export function ChatList({ chats, onSelectChat , locale = 'en', onToggleLocale }
       {/* Stories Bar */}
       {storyChats.length > 0 && (
         <div className="border-b border-white/[0.06] py-3">
-          <div className="flex overflow-x-auto px-4 gap-4 justify-center no-scrollbar">
+          <div className="flex overflow-x-auto px-4 gap-4 justify-start no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {storyChats.map(({ character }, index) => {
               const isViewed = !!viewedStories[character.id]
               return (

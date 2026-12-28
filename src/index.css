@@ -92,3 +92,14 @@
 @utility glow-accent {
   box-shadow: 0 0 40px -10px rgb(236 72 153 / 0.35);
 }
+
+/* no-keyboard-zoom */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+textarea, input {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}

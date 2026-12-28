@@ -32,7 +32,6 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
     isAudioMode ? t.suggestions.toText : t.suggestions.toVoice,
   ]
 
-  useEffect(() => { textareaRef.current?.focus() }, [])
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
