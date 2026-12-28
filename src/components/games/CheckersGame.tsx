@@ -451,8 +451,8 @@ export const CheckersGame: React.FC<GameProps> = ({
     <BaseGameScreen
       gameId="checkers"
       gameIndex={3}
-      title="Checkers"
-      rulesText={CHECKERS_RULES}
+      title={isRu ? "Шашки" : "Checkers"}
+      rulesText={isRu ? "8x8 доска. Бейте шашки соперника по диагонали (взятие обязательно). Дамка ходит в обе стороны. Проигравший снимает элемент одежды." : CHECKERS_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -465,18 +465,18 @@ export const CheckersGame: React.FC<GameProps> = ({
             <div className="flex flex-col items-center justify-center gap-1 h-10">
               {winner ? (
                 <span className="text-base font-bold text-emerald-400 animate-pulse">
-                  {winner === 'player' && '🎉 You Won!'}
-                  {winner === 'ai' && '💔 AI Waifu Won!'}
-                  {winner === 'DRAW' && '🤝 Draw (40 moves limit)!'}
+                  {winner === 'player' && '🎉 {isRu ? "Победа!" : "You Won!"}'}
+                  {winner === 'ai' && '💔 {isRu ? "ИИ победил!" : "AI Waifu Won!"}'}
+                  {winner === 'DRAW' && '🤝 {isRu ? "Ничья (лимит 40 ходов)!" : "Draw (40 moves limit)!"}'}
                 </span>
               ) : isAiThinking ? (
                 <span className="text-sm font-medium text-rose-400 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
-                  AI Waifu is planning a move...
+                  {isRu ? "ИИ продумывает ход..." : "AI Waifu is planning a move..."}
                 </span>
               ) : forcedCaptureWarning ? (
                 <span className="text-xs font-bold text-red-400 animate-bounce">
-                  ⚠️ Mandatory Capture! You MUST jump!
+                  ⚠️ {isRu ? "Обязательное взятие!" : "Mandatory Capture! You MUST jump!"}
                 </span>
               ) : (
                 <div className="flex flex-col items-center">
@@ -484,7 +484,7 @@ export const CheckersGame: React.FC<GameProps> = ({
                     {currentPlayer === 'player' ? (isRu ? 'Ваш ход (Красные)' : 'Your Turn (Red)') : (isRu ? 'Ход ИИ (Тёмные)' : 'AI Turn (Dark)')}
                   </span>
                   <span className="text-[10px] text-white/30">
-                    Quiet Moves: {halfMoveClock}/40
+                    {isRu ? "Тихих ходов" : "Quiet Moves"}: {halfMoveClock}/40
                   </span>
                 </div>
               )}

@@ -335,8 +335,8 @@ export const ReversiGame: React.FC<GameProps> = ({
     <BaseGameScreen
       gameId="reversi"
       gameIndex={2}
-      title="Reversi"
-      rulesText={REVERSI_RULES}
+      title={isRu ? "Реверси" : "Reversi"}
+      rulesText={isRu ? "Зажимайте фишки соперника между своими, чтобы перевернуть их. Побеждает тот, у кого больше фишек." : REVERSI_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -388,7 +388,7 @@ export const ReversiGame: React.FC<GameProps> = ({
 
               <div className="text-center">
                 <span className="text-[10px] text-white/40 uppercase tracking-widest block font-bold">
-                  Round {roundNumber}
+                  {isRu ? "Раунд" : "Round"} {roundNumber}
                 </span>
               </div>
 
@@ -409,11 +409,11 @@ export const ReversiGame: React.FC<GameProps> = ({
               ) : isAiThinking ? (
                 <span className="text-xs font-medium text-rose-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
-                  AI Waifu is calculating moves...
+                  {isRu ? "ИИ считает ходы..." : "AI Waifu is calculating moves..."}
                 </span>
               ) : (
                 <span className="text-xs font-medium text-white/60">
-                  {currentPlayer === 'BLACK' ? 'Your Turn (Dark)' : "AI's Turn (Light)"}
+                  {currentPlayer === 'BLACK' ? (isRu ? "Ваш ход (Тёмные)" : "Your Turn (Dark)") : (isRu ? "Ход ИИ (Светлые)" : "AI's Turn (Light)")}
                 </span>
               )}
             </div>

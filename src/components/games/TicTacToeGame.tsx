@@ -173,8 +173,8 @@ export const TicTacToeGame: React.FC<GameProps> = ({
     <BaseGameScreen
       gameId="tictactoe"
       gameIndex={1}
-      title="Tic-Tac-Toe"
-      rulesText={TIC_TAC_TOE_RULES}
+      title={isRu ? "Крестики-нолики" : "Tic-Tac-Toe"}
+      rulesText={isRu ? "Ставьте X и O на поле 3x3. Кто соберёт ряд из 3 — побеждает." : TIC_TAC_TOE_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -195,7 +195,7 @@ export const TicTacToeGame: React.FC<GameProps> = ({
               ) : isAiThinking ? (
                 <span className="text-sm font-medium text-rose-400 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
-                  AI Waifu is thinking...
+                  {isRu ? "ИИ думает..." : "AI Waifu is thinking..."}
                 </span>
               ) : (
                 <span className="text-sm font-medium text-white/60">

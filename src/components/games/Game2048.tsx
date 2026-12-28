@@ -323,7 +323,7 @@ export const Game2048: React.FC<GameProps> = ({
       gameId="2048"
       gameIndex={1}
       title="2048"
-      rulesText={GAME_RULES}
+      rulesText={isRu ? "Сдвигайте плитки свайпами или стрелками. Одинаковые объединяются. Соберите 2048 для победы!" : GAME_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -349,17 +349,17 @@ export const Game2048: React.FC<GameProps> = ({
             <div className="h-8 flex items-center justify-center">
               {gameWon && (
                 <span className="text-base font-bold text-emerald-400 animate-bounce">
-                  🎉 You Reached 2048! Waifu strip stage unlocked!
+                  🎉 {isRu ? "Есть 2048! Новый этап открыт!" : "You Reached 2048! Waifu strip stage unlocked!"}
                 </span>
               )}
               {gameOver && (
                 <span className="text-base font-bold text-rose-400">
-                  💔 Game Over! No moves left.
+                  💔 {isRu ? "Ходов больше нет!" : "Game Over! No moves left."}
                 </span>
               )}
               {!gameWon && !gameOver && (
                 <span className="text-xs font-medium text-white/50">
-                  Use Arrow Keys or Swipe to move tiles
+                  {isRu ? "Свайпайте или используйте стрелки" : "Use Arrow Keys or Swipe to move tiles"}
                 </span>
               )}
             </div>

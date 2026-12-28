@@ -139,8 +139,8 @@ export const MemoryCardsGame: React.FC<GameProps> = ({
     <BaseGameScreen
       gameId="memory_cards"
       gameIndex={2}
-      title="Memory Cards"
-      rulesText={MEMORY_GAME_RULES}
+      title={isRu ? "Мемори" : "Memory Cards"}
+      rulesText={isRu ? "Открывайте карточки и находите пары. С каждым уровнем сетка растёт." : MEMORY_GAME_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -156,11 +156,11 @@ export const MemoryCardsGame: React.FC<GameProps> = ({
           <div className="flex flex-col items-center justify-center gap-4 w-full h-full max-w-md my-auto">
             <div className="flex items-center justify-between w-full px-2">
               <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
-                Level {currentLevel} ({gridConfig.rows}x{gridConfig.cols})
+                {isRu ? "Уровень" : "Level"} {currentLevel} ({gridConfig.rows}x{gridConfig.cols})
               </span>
               {isGameCompleted && (
                 <span className="text-xs font-bold text-emerald-400 animate-pulse">
-                  🎉 Level Complete!
+                  🎉 {isRu ? "Уровень пройден!" : "Level Complete!"}
                 </span>
               )}
             </div>
@@ -216,7 +216,7 @@ export const MemoryCardsGame: React.FC<GameProps> = ({
               onClick={() => initBoard(score.wins)}
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all active:scale-98"
             >
-              Restart Current Level
+              {isRu ? "Начать уровень заново" : "Restart Current Level"}
             </button>
           </div>
         )

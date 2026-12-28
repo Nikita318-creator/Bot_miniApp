@@ -124,7 +124,7 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
         <div className="flex items-center gap-2.5">
           <div className="text-right">
             <p className="text-xs font-semibold text-white">{resolvedOpponent}</p>
-            <p className="text-xs text-rose-400 font-bold">{score.losses} Wins</p>
+            <p className="text-xs text-rose-400 font-bold">{score.losses} {t.wins}</p>
           </div>
           <img
             src={currentPhotoUrl}
@@ -135,25 +135,29 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
       </div>
 
       {/* Game + Waifu Split Layout */}
-      <main className="flex-1 min-h-0 flex flex-col lg:flex-row items-center justify-start lg:justify-center p-3 sm:p-4 gap-3 sm:gap-6 overflow-y-auto lg:overflow-hidden relative">
+      <main className="flex-1 min-h-0 flex flex-col lg:flex-row items-center justify-start lg:justify-center p-3 sm:p-4 gap-5 lg:gap-6 overflow-y-auto lg:overflow-hidden relative">
         <div className="w-full lg:flex-1 flex flex-col items-center justify-center lg:h-full max-w-md shrink-0">
           {children && children({ score, updateScore, resetScore, currentPhotoUrl })}
         </div>
 
-        <div className="flex flex-row lg:flex-col w-full lg:w-72 max-w-md lg:max-w-none h-32 sm:h-40 lg:h-full lg:max-h-[520px] rounded-2xl bg-slate-900/80 border border-white/10 p-2.5 sm:p-3 shadow-2xl backdrop-blur-xl items-center lg:items-stretch justify-between gap-3 shrink-0">
-          <div className="relative w-28 sm:w-36 lg:w-full h-full lg:h-3/4 rounded-xl overflow-hidden border border-white/10 bg-slate-800 shrink-0">
-            <img
-              src={currentPhotoUrl}
-              alt={opponentName}
-              className="w-full h-full object-cover transition-all duration-500"
-            />
-            <div className="absolute top-1.5 right-1.5 lg:top-2 lg:right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-rose-300">
+        <div className="flex flex-col w-full max-w-sm lg:w-72 lg:max-w-none lg:h-full lg:max-h-[540px] rounded-2xl bg-slate-900/80 border border-white/10 p-2.5 sm:p-3 shadow-2xl backdrop-blur-xl shrink-0">
+          <div className="flex items-center justify-between px-2 pb-2 text-[11px] text-rose-200/90">
+            <span className="font-semibold truncate">{resolvedOpponent}</span>
+            <span className="px-2 py-0.5 rounded-full bg-black/60 border border-white/10 text-[10px] font-bold text-rose-300 shrink-0">
               {t.stage} {photoIndex}/10
-            </div>
+            </span>
           </div>
 
-          <div className="flex-1 lg:flex-none h-full lg:h-auto lg:mt-3 p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-left lg:text-center flex items-center justify-center">
-            <p className="text-[11px] sm:text-xs font-semibold text-rose-200 leading-snug lg:leading-relaxed line-clamp-4 lg:line-clamp-none">
+          <div className="relative w-full h-[380px] sm:h-[440px] lg:h-3/4 rounded-xl overflow-hidden border border-white/10 bg-slate-800">
+            <img
+              src={currentPhotoUrl}
+              alt={resolvedOpponent}
+              className="w-full h-full object-cover object-top transition-all duration-500"
+            />
+          </div>
+
+          <div className="mt-2.5 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
+            <p className="text-[11px] leading-snug font-medium text-rose-200/90">
               "{t.challengeQuote}"
             </p>
           </div>

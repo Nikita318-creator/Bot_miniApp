@@ -24,8 +24,8 @@ export const SlidingPuzzleGame: React.FC<GameProps> = ({
     <BaseGameScreen
       gameId="sliding_puzzle"
       gameIndex={3}
-      title="Sliding Puzzle"
-      rulesText={SLIDING_PUZZLE_RULES}
+      title={isRu ? "Пятнашки" : "Sliding Puzzle"}
+      rulesText={isRu ? "Сдвигайте плитки в пустую клетку, чтобы собрать картинку. Удерживайте глаз для подсказки." : SLIDING_PUZZLE_RULES}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
@@ -192,11 +192,11 @@ const PuzzleBoard: React.FC<PuzzleBoardProps> = ({ scoreWins, updateScore }) => 
       <div className="flex flex-col items-center justify-center gap-1 h-10">
         {isSolved ? (
           <span className="text-base font-bold text-emerald-400 animate-pulse">
-            🎉 Puzzle Solved! Waifu Unlocked!
+            🎉 {isRu ? "Пазл собран! Этап открыт!" : "Puzzle Solved! Waifu Unlocked!"}
           </span>
         ) : (
           <span className="text-sm font-medium text-white/60">
-            {showTileNumbers ? 'Slide tiles into order' : 'Match the picture! (Numbers hidden)'}
+            {showTileNumbers ? '{isRu ? "Сдвигайте плитки по порядку" : "Slide tiles into order"}' : '{isRu ? "Соберите картинку! (Без цифр)" : "Match the picture! (Numbers hidden)"}'}
           </span>
         )}
       </div>
@@ -288,7 +288,7 @@ const PuzzleBoard: React.FC<PuzzleBoardProps> = ({ scoreWins, updateScore }) => 
           onClick={isSolved ? handleManualRestart : handleManualRestart}
           className="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-98"
         >
-          {isSolved ? 'Next Level' : 'Shuffle / Restart'}
+          {isSolved ? '{isRu ? "Следующий уровень" : "Next Level"}' : '{isRu ? "Перемешать" : "Shuffle / Restart"}'}
         </button>
       </div>
     </div>
