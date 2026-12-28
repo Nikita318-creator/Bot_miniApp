@@ -27,7 +27,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
   const isUser = message.role === 'user'
   const [isPhotoOpen, setIsPhotoOpen] = useState(false)
   const [isVideoOpen, setIsVideoOpen] = useState(false)
-  const [videoError, setVideoError] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [localAudioUrl, setLocalAudioUrl] = useState<string | undefined>(message.audioUrl)
@@ -199,46 +198,51 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
               </div>
             )}
 
-            {message.videoUrl && (
-              <div
-                className="relative mb-2 overflow-hidden rounded-xl cursor-pointer group"
-                onClick={handleVideoClick}
-              >
-                {videoError ? (
-                  <img
-                    src={characterAvatar}
-                    alt="Video preview"
-                    className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl transition-all duration-300 ${
-                      !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
-                    }`}
-                    loading="lazy"
-                  />
-                ) : (
+            {message.videoUrl && (() => {
+              const videoSrc = message.videoUrl.includes('#')
+                ? message.videoUrl
+                : `${message.videoUrl}#t=0.1`
+
+              return (
+                <div
+                  className="relative mb-2 overflow-hidden rounded-xl cursor-pointer group"
+                  onClick={handleVideoClick}
+                >
                   <video
-                    src={message.videoUrl}
-                    poster={characterAvatar}
+                    src={videoSrc}
                     playsInline
                     muted
                     preload="metadata"
                     loop
-                    onError={() => setVideoError(true)}
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget
+                      if (v.currentTime === 0) {
+                        try {
+                          v.currentTime = 0.1
+                        } catch {
+                          // ignore seek errors on streams without range support
+                        }
+                      }
+                    }}
                     className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
                       !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
                     }`}
                   />
-                )}
-                {!hasSub ? (
-                  <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
-                    <span className="text-2xl drop-shadow">🔒</span>
-                    <span className="text-xs font-semibold text-white drop-shadow">{tm.unlockVideo}</span>
-                  </div>
-                ) : (
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors flex items-center justify-center">
-                    <div className="w-10 h-10 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white shadow-lg">
-                      ▶
+                  {!hasSub ? (
+                    <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
+                      <span className="text-2xl drop-shadow">🔒</span>
+                      <span className="text-xs font-semibold text-white drop-shadow">{tm.unlockVideo}</span>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white shadow-lg">
+                        ▶
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
               </div>
             )}
 
