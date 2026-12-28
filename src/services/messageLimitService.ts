@@ -26,6 +26,7 @@ class MessageLimitService {
   private cachedUsed = 0
   private cachedRemaining = DAILY_LIMIT
   private cachedLimit = DAILY_LIMIT
+  private inflightSync: Promise<number> | null = null
 
   private getInitData(): string {
     return window.Telegram?.WebApp?.initData || ''
@@ -37,7 +38,10 @@ class MessageLimitService {
 
   private async postJson<T>(path: string): Promise<{ status: number; data: T | null }> {
     const initData = this.getInitData()
-    if (!initData) return { status: 0, data: null }
+    if (!initData) {
+      console.warn('[messageLimitService] empty initData', { path })
+      return { status: 0, data: null }
+    }
     try {
       const res = await fetch(`${API_BASE}${path}`, {
         method: 'POST',
@@ -45,9 +49,24 @@ class MessageLimitService {
         body: JSON.stringify({ init_data: initData }),
         cache: 'no-store',
       })
-      const data = (await res.json().catch(() => null)) as T | null
+      const rawText = await res.text()
+      let data: T | null = null
+      try {
+        data = rawText ? (JSON.parse(rawText) as T) : null
+      } catch {
+        console.warn('[messageLimitService] non-JSON response', {
+          path,
+          status: res.status,
+          rawText: rawText.slice(0, 200),
+        })
+      }
       return { status: res.status, data }
-    } catch {
+    } catch (err) {
+      console.error('[messageLimitService] fetch error', {
+        path,
+        initDataLen: initData.length,
+        error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+      })
       return { status: 0, data: null }
     }
   }
@@ -57,13 +76,28 @@ class MessageLimitService {
       this.cachedRemaining = this.cachedLimit
       return this.cachedUsed
     }
-    const { status, data } = await this.postJson<QuotaResponse>('/api/messages/quota')
-    if (status === 200 && data?.ok) {
-      this.cachedLimit = Number(data.limit ?? DAILY_LIMIT)
-      this.cachedUsed = Number(data.used ?? 0)
-      this.cachedRemaining = Number(data.remaining ?? Math.max(0, this.cachedLimit - this.cachedUsed))
+    if (this.inflightSync) {
+      return this.inflightSync
     }
-    return this.cachedUsed
+    const run = async (): Promise<number> => {
+      try {
+        const { status, data } = await this.postJson<QuotaResponse>('/api/messages/quota')
+        console.log('[syncFromServer]', { status, data })
+        if (status === 200 && data?.ok) {
+          this.cachedLimit = Number(data.limit ?? DAILY_LIMIT)
+          this.cachedUsed = Number(data.used ?? 0)
+          this.cachedRemaining = Number(data.remaining ?? Math.max(0, this.cachedLimit - this.cachedUsed))
+          if (data.active || data.unlimited) {
+            this.cachedRemaining = this.cachedLimit
+          }
+        }
+        return this.cachedUsed
+      } finally {
+        this.inflightSync = null
+      }
+    }
+    this.inflightSync = run()
+    return this.inflightSync
   }
 
   public getTodayCount(): number {
@@ -116,7 +150,6 @@ class MessageLimitService {
       }
     }
 
-    // Fail-closed: любая ошибка (409, 401, 403, 5xx, сеть, пустой initData) — без подписки только paywall
     this.cachedRemaining = 0
     return {
       allowed: false,
