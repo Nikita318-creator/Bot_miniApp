@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, type KeyboardEvent } from 'react'
 import { messageLimitService } from '@/services/messageLimitService'
+import { useSubscription } from '@/hooks/useSubscription'
+import { subscriptionService } from '@/services/subscriptionService'
 import { BasePaywallModal } from './BasePaywallModal'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -17,6 +19,7 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
   const [paywallOnSuccess, setPaywallOnSuccess] = useState<(() => void) | undefined>(undefined)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const t = TRANSLATIONS[locale].chat
+  const sub = useSubscription()
 
   const isVideoHidden = () => {
     if (!avatar) return false
@@ -53,8 +56,22 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
     const trimmed = textToSend.trim()
     if (!trimmed || disabled) return
     if (messageLimitService.isAudioMessagePrompt(trimmed)) {
-      setIsPaywallOpen(true)
-      return
+      if (!sub.loaded) {
+        void subscriptionService.checkSubscriptionStatus().then((active) => {
+          if (!active) {
+            setIsPaywallOpen(true)
+          } else {
+            onSend(trimmed)
+            setValue('')
+            requestAnimationFrame(() => textareaRef.current?.focus())
+          }
+        })
+        return
+      }
+      if (!sub.active) {
+        setIsPaywallOpen(true)
+        return
+      }
     }
     onSend(trimmed)
     setValue('')
