@@ -52,7 +52,7 @@ export function ChatWindow({
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
-    const scrollToBottom = () => { el.scrollTop = el.scrollHeight }
+    const scrollToBottom = () => { el.scrollTo({ top: el.scrollHeight, behavior: "auto" }) }
     scrollToBottom()
     const rafId = requestAnimationFrame(scrollToBottom)
     const handleImageLoad = (e: Event) => { if ((e.target as HTMLElement).tagName === 'IMG') scrollToBottom() }
@@ -62,21 +62,13 @@ export function ChatWindow({
     return () => { cancelAnimationFrame(rafId); el.removeEventListener('load', handleImageLoad, true); resizeObserver.disconnect() }
   }, [messages, isTyping])
 
-  const handleScrollHideKeyboard = () => {
-    const active = document.activeElement as HTMLElement | null
-    if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) {
-      active.blur()
-    }
-    ;(window as unknown as { Telegram?: { WebApp?: { hideKeyboard?: () => void } } }).Telegram?.WebApp?.hideKeyboard?.()
-  }
-
   const handleConfirmClear = async () => {
     setIsClearAlertOpen(false)
     if (onClearHistory) await onClearHistory()
   }
 
   return (
-    <div className="relative flex h-[100dvh] w-full flex-1 flex-col overflow-hidden bg-surface-dark">
+    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-surface-dark">
       <div className="absolute inset-0 z-0 overflow-hidden">
         <img src={characterAvatar} alt={characterName} className="h-full w-full object-cover blur-[2px] scale-105" />
         <div className="absolute inset-0 bg-black/60" />
@@ -104,7 +96,7 @@ export function ChatWindow({
             <HeaderButton icon="🗑️" label={t.clearHistory} onClick={() => setIsClearAlertOpen(true)} />
           </div>
         </header>
-        <div ref={scrollRef} className="flex flex-1 flex-col gap-3 sm:gap-4 overflow-y-auto px-3 sm:px-6 py-3.5 sm:py-5">
+        <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-3 sm:gap-4 overflow-y-auto overscroll-y-contain px-3 sm:px-6 py-3.5 sm:py-5">
           {messages.length === 0 && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <div className="mb-4 h-24 w-24 overflow-hidden rounded-full ring-4 ring-white/20 shadow-2xl cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsAvatarModalOpen(true)}>

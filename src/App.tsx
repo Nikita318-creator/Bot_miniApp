@@ -38,6 +38,7 @@ export function App() {
 
   const [reelsSubTab, setReelsSubTab] = useState<'friends' | 'feed'>('friends')
   const [reels, setReels] = useState<ReelItem[]>([])
+  const [viewportHeightPx, setViewportHeightPx] = useState<number | null>(null)
 
   const activeCharRecord = characters.find((c) => c.id === selectedCharId)
 
@@ -54,7 +55,24 @@ export function App() {
 
   useEffect(() => {
     window.Telegram?.WebApp?.ready?.()
-    window.Telegram?.WebApp?.expand?.()
+    const tg = window.Telegram?.WebApp as {
+      expand?: () => void
+      viewportHeight?: number
+      onEvent?: (e: string, cb: () => void) => void
+      offEvent?: (e: string, cb: () => void) => void
+    } | undefined
+    tg?.expand?.()
+
+    const syncViewport = () => {
+      const vv = window.visualViewport
+      const nextH = vv ? Math.round(vv.height) : tg?.viewportHeight ? Math.round(tg.viewportHeight) : window.innerHeight
+      setViewportHeightPx(nextH)
+    }
+    syncViewport()
+    window.visualViewport?.addEventListener("resize", syncViewport)
+    window.visualViewport?.addEventListener("scroll", syncViewport)
+    window.addEventListener("resize", syncViewport)
+    tg?.onEvent?.("viewportChanged", syncViewport)
     ;(window.Telegram?.WebApp as { disableVerticalSwipes?: () => void } | undefined)?.disableVerticalSwipes?.()
     subscriptionService.checkSubscriptionStatus()
     coinService.fetchBalance()
@@ -70,8 +88,15 @@ export function App() {
     window.addEventListener('focus', handleResume)
 
     return () => {
+      const tg = window.Telegram?.WebApp as {
+        offEvent?: (e: string, cb: () => void) => void
+      } | undefined
       document.removeEventListener('visibilitychange', handleResume)
       window.removeEventListener('focus', handleResume)
+      window.visualViewport?.removeEventListener("resize", syncViewport)
+      window.visualViewport?.removeEventListener("scroll", syncViewport)
+      window.removeEventListener("resize", syncViewport)
+      tg?.offEvent?.("viewportChanged", syncViewport)
     }
   }, [])
 
@@ -124,7 +149,7 @@ export function App() {
     : null
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-black text-white">
+    <div style={viewportHeightPx ? { height: `${viewportHeightPx}px` } : undefined} className="flex h-[100dvh] w-full flex-col overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-accent-glow/10 blur-3xl" />
         <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
