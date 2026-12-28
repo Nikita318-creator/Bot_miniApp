@@ -95,7 +95,10 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
     authorName = randomNick
   }
 
-  const authorAvatar = typeof raw === 'string' ? assetUrl(`/photos/pic${(indexOffset % 10) + 1}.jpg`) : raw.authorAvatar
+  const authorAvatar =
+    typeof raw === 'string'
+      ? assetUrl(`/photos/pic${(indexOffset % 10) + 1}.jpg`)
+      : raw.authorAvatar
 
   return {
     id: `reel-${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${indexOffset}`,
@@ -244,8 +247,23 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
 
   const handleMouseLeave = () => {
     isDraggingRef.current = false
+    hasDraggedRef.current = false
     setIsDragging(false)
   }
+
+  useEffect(() => {
+    const resetDrag = () => {
+      isDraggingRef.current = false
+      hasDraggedRef.current = false
+      setIsDragging(false)
+    }
+    window.addEventListener('blur', resetDrag)
+    window.addEventListener('mouseup', resetDrag)
+    return () => {
+      window.removeEventListener('blur', resetDrag)
+      window.removeEventListener('mouseup', resetDrag)
+    }
+  }, [])
 
   const handleVideoError = useCallback(
     (failedIndex: number, reason: string) => {
@@ -268,23 +286,26 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     [appendMoreItems, hasSubscription]
   )
 
-  const toggleLike = useCallback((reel: ReelItem) => {
-    const isCurrentlyLiked = !!likedMap[reel.id]
-    const nextLiked = !isCurrentlyLiked
+  const toggleLike = useCallback(
+    (reel: ReelItem) => {
+      const isCurrentlyLiked = !!likedMap[reel.id]
+      const nextLiked = !isCurrentlyLiked
 
-    setLikedMap((prev) => ({
-      ...prev,
-      [reel.id]: nextLiked,
-    }))
-
-    setLikesCountMap((prev) => {
-      const currentCount = prev[reel.id] ?? reel.likesCount ?? 0
-      return {
+      setLikedMap((prev) => ({
         ...prev,
-        [reel.id]: currentCount + (nextLiked ? 1 : -1),
-      }
-    })
-  }, [likedMap])
+        [reel.id]: nextLiked,
+      }))
+
+      setLikesCountMap((prev) => {
+        const currentCount = prev[reel.id] ?? reel.likesCount ?? 0
+        return {
+          ...prev,
+          [reel.id]: currentCount + (nextLiked ? 1 : -1),
+        }
+      })
+    },
+    [likedMap]
+  )
 
   const handleToggleMuteGlobal = useCallback(() => {
     setIsMuted((prev) => !prev)
@@ -307,7 +328,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
-        className={`h-full w-full overflow-y-snap snap-y snap-mandatory overflow-y-auto bg-black relative select-none ${
+        className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none bg-black relative select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -358,232 +379,236 @@ interface ReelCardProps {
   onError: (reason: string) => void
 }
 
-const ReelCard: React.FC<ReelCardProps> = memo(({
-  reel,
-  isFirst,
-  isActive,
-  isApiReady,
-  isMuted,
-  hasDraggedRef,
-  onToggleMute,
-  isLiked,
-  likesCount,
-  onToggleLike,
-  onError,
-  locale = 'en',
-}) => {
-  const hintText = TRANSLATIONS[locale].reels.scrollHint
-  const videoId = extractVideoId(reel.url)
-  const [previewUrl, setPreviewUrl] = useState<string>('')
-  const [isIframeLoaded, setIsIframeLoaded] = useState(false)
-  const [showScrollHint, setShowScrollHint] = useState(true)
-  const [isPlaying, setIsPlaying] = useState(true)
+const ReelCard: React.FC<ReelCardProps> = memo(
+  ({
+    reel,
+    isFirst,
+    isActive,
+    isApiReady,
+    isMuted,
+    hasDraggedRef,
+    onToggleMute,
+    isLiked,
+    likesCount,
+    onToggleLike,
+    onError,
+    locale = 'en',
+  }) => {
+    const hintText = TRANSLATIONS[locale].reels.scrollHint
+    const videoId = extractVideoId(reel.url)
+    const [previewUrl, setPreviewUrl] = useState<string>('')
+    const [isIframeLoaded, setIsIframeLoaded] = useState(false)
+    const [showScrollHint, setShowScrollHint] = useState(true)
+    const [isPlaying, setIsPlaying] = useState(true)
 
-  const playerContainerRef = useRef<HTMLDivElement>(null)
-  const playerRef = useRef<any>(null)
-  const isMutedRef = useRef(isMuted)
+    const playerContainerRef = useRef<HTMLDivElement>(null)
+    const playerRef = useRef<any>(null)
+    const isMutedRef = useRef(isMuted)
 
-  useEffect(() => {
-    isMutedRef.current = isMuted
-  }, [isMuted])
+    useEffect(() => {
+      isMutedRef.current = isMuted
+    }, [isMuted])
 
-  useEffect(() => {
-    if (!isActive || !isApiReady || !videoId || !playerContainerRef.current) {
-      if (playerRef.current) {
-        try {
-          playerRef.current.destroy()
-        } catch {}
-        playerRef.current = null
+    useEffect(() => {
+      if (!isActive || !isApiReady || !videoId || !playerContainerRef.current) {
+        if (playerRef.current) {
+          try {
+            playerRef.current.destroy()
+          } catch {}
+          playerRef.current = null
+        }
+        setIsIframeLoaded(false)
+        return
       }
-      setIsIframeLoaded(false)
-      return
-    }
 
-    playerRef.current = new window.YT.Player(playerContainerRef.current, {
-      videoId: videoId,
-      playerVars: {
-        autoplay: 1,
-        mute: isMutedRef.current ? 1 : 0,
-        controls: 0,
-        loop: 1,
-        playlist: videoId,
-        playsinline: 1,
-        modestbranding: 1,
-        rel: 0,
-        origin: window.location.origin,
-      },
-      events: {
-        onReady: (event: any) => {
-          setIsIframeLoaded(true)
-          if (isMutedRef.current) {
-            event.target.mute()
-          } else {
-            event.target.unMute()
-          }
-          event.target.playVideo()
+      playerRef.current = new window.YT.Player(playerContainerRef.current, {
+        videoId: videoId,
+        playerVars: {
+          autoplay: 1,
+          mute: isMutedRef.current ? 1 : 0,
+          controls: 0,
+          loop: 1,
+          playlist: videoId,
+          playsinline: 1,
+          modestbranding: 1,
+          rel: 0,
+          origin: window.location.origin,
         },
-        onStateChange: (event: any) => {
-          if (event.data === window.YT.PlayerState.PLAYING) {
-            setIsPlaying(true)
-          } else if (event.data === window.YT.PlayerState.PAUSED) {
-            setIsPlaying(false)
-          }
+        events: {
+          onReady: (event: any) => {
+            setIsIframeLoaded(true)
+            if (isMutedRef.current) {
+              event.target.mute()
+            } else {
+              event.target.unMute()
+            }
+            event.target.playVideo()
+          },
+          onStateChange: (event: any) => {
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              setIsPlaying(true)
+            } else if (event.data === window.YT.PlayerState.PAUSED) {
+              setIsPlaying(false)
+            }
+          },
+          onError: (event: any) => {
+            onError(`YouTube API Error Code: ${event.data}`)
+          },
         },
-        onError: (event: any) => {
-          onError(`YouTube API Error Code: ${event.data}`)
-        },
-      },
-    })
+      })
 
-    return () => {
-      if (playerRef.current) {
-        try {
-          playerRef.current.destroy()
-        } catch {}
-        playerRef.current = null
+      return () => {
+        if (playerRef.current) {
+          try {
+            playerRef.current.destroy()
+          } catch {}
+          playerRef.current = null
+        }
       }
-    }
-  }, [isActive, isApiReady, videoId])
+    }, [isActive, isApiReady, videoId])
 
-  const handleTogglePlay = () => {
-    if (hasDraggedRef.current) {
-      hasDraggedRef.current = false
-      return
-    }
+    const handleTogglePlay = () => {
+      if (hasDraggedRef.current) {
+        hasDraggedRef.current = false
+        return
+      }
 
-    if (!playerRef.current) return
-    const nextPlaying = !isPlaying
-    setIsPlaying(nextPlaying)
+      if (!playerRef.current) return
+      const nextPlaying = !isPlaying
+      setIsPlaying(nextPlaying)
 
-    if (nextPlaying) {
-      playerRef.current.playVideo()
-    } else {
-      playerRef.current.pauseVideo()
-    }
-  }
-
-  const handleToggleMuteClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    const nextMuted = !isMuted
-    onToggleMute()
-
-    if (playerRef.current) {
-      if (nextMuted) {
-        playerRef.current.mute()
+      if (nextPlaying) {
+        playerRef.current.playVideo()
       } else {
-        playerRef.current.unMute()
+        playerRef.current.pauseVideo()
       }
     }
-  }
 
-  const handleToggleLikeClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    onToggleLike()
-  }
+    const handleToggleMuteClick = (e: React.MouseEvent) => {
+      e.stopPropagation()
+      const nextMuted = !isMuted
+      onToggleMute()
 
-  useEffect(() => {
-    if (isFirst && isActive) {
-      const timer = setTimeout(() => setShowScrollHint(false), 5000)
-      return () => clearTimeout(timer)
+      if (playerRef.current) {
+        if (nextMuted) {
+          playerRef.current.mute()
+        } else {
+          playerRef.current.unMute()
+        }
+      }
     }
-  }, [isFirst, isActive])
 
-  useEffect(() => {
-    if (!videoId) return
-    const maxRes = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-    const fallback = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
-
-    const img = new Image()
-    img.src = maxRes
-    img.onload = () => {
-      if (img.width === 120) setPreviewUrl(fallback)
-      else setPreviewUrl(maxRes)
+    const handleToggleLikeClick = (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onToggleLike()
     }
-    img.onerror = () => setPreviewUrl(fallback)
-  }, [videoId])
 
-  useEffect(() => {
-    if (!videoId && isActive) {
-      onError('Invalid or Missing Video ID')
-    }
-  }, [videoId, isActive, onError])
+    useEffect(() => {
+      if (isFirst && isActive) {
+        const timer = setTimeout(() => setShowScrollHint(false), 5000)
+        return () => clearTimeout(timer)
+      }
+    }, [isFirst, isActive])
 
-  if (!videoId) return null
+    useEffect(() => {
+      if (!videoId) return
+      const maxRes = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+      const fallback = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
 
-  return (
-    <div className="relative h-full w-full snap-start snap-always overflow-hidden bg-black flex items-center justify-center">
-      <div className="relative h-full aspect-[9/16] max-w-full bg-gray-950 overflow-hidden flex items-center justify-center shadow-2xl">
-        {previewUrl && (
-          <img
-            src={previewUrl}
-            alt="Preview"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 z-0 ${
-              isIframeLoaded ? 'opacity-0' : 'opacity-100'
-            }`}
-          />
-        )}
+      const img = new Image()
+      img.src = maxRes
+      img.onload = () => {
+        if (img.width === 120) setPreviewUrl(fallback)
+        else setPreviewUrl(maxRes)
+      }
+      img.onerror = () => setPreviewUrl(fallback)
+    }, [videoId])
 
-        {!isIframeLoaded && (
-          <div className="absolute z-10 flex items-center justify-center">
-            <LoaderIcon className="h-10 w-10 text-white animate-spin opacity-80" />
-          </div>
-        )}
+    useEffect(() => {
+      if (!videoId && isActive) {
+        onError('Invalid or Missing Video ID')
+      }
+    }, [videoId, isActive, onError])
 
-        {isActive && (
-          <div className="absolute inset-0 w-full h-full scale-[1.21] pointer-events-none z-5">
-            <div ref={playerContainerRef} className="w-full h-full" />
-          </div>
-        )}
+    if (!videoId) return null
 
-        <div onClick={handleTogglePlay} className="absolute inset-0 cursor-pointer z-10" />
-
-        {!isPlaying && (
-          <div className="absolute z-20 pointer-events-none rounded-full bg-black/50 p-5 backdrop-blur-md transition-all animate-in fade-in zoom-in-75">
-            <PlayIcon className="h-10 w-10 text-white fill-white translate-x-0.5" />
-          </div>
-        )}
-
-        <div className="absolute top-0 left-0 z-20 flex flex-col items-start pointer-events-none">
-          {reel.authorAvatar ? (
+    return (
+      <div className="relative h-full w-full snap-start snap-always overflow-hidden bg-black flex items-center justify-center">
+        <div className="relative h-full aspect-[9/16] max-w-full bg-gray-950 overflow-hidden flex items-center justify-center shadow-2xl">
+          {previewUrl && (
             <img
-              src={reel.authorAvatar}
-              alt={reel.authorName}
-              className="h-14 w-14 rounded-br-2xl object-cover shadow-2xl border-r border-b border-white/20"
+              src={previewUrl}
+              alt="Preview"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 z-0 ${
+                isIframeLoaded ? 'opacity-0' : 'opacity-100'
+              }`}
             />
-          ) : (
-            <div className="h-14 w-14 rounded-br-2xl bg-gray-900/90 backdrop-blur-md flex items-center justify-center text-white shadow-2xl border-r border-b border-white/20">
-              <UserIcon className="h-6 w-6" />
+          )}
+
+          {!isIframeLoaded && (
+            <div className="absolute z-10 flex items-center justify-center">
+              <LoaderIcon className="h-10 w-10 text-white animate-spin opacity-80" />
             </div>
           )}
-          <span className="mt-1.5 ml-2 font-medium text-white drop-shadow-lg text-[11px] tracking-wide bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10">
-            @{reel.authorName}
-          </span>
-        </div>
 
-        <button
-          onClick={handleToggleMuteClick}
-          className="absolute top-4 right-4 z-20 rounded-full bg-black/40 p-3 text-white backdrop-blur-md hover:bg-black/60 transition-colors active:scale-95 border border-white/10"
-        >
-          {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
-        </button>
+          {isActive && (
+            <div className="absolute inset-0 w-full h-full scale-[1.21] pointer-events-none z-5">
+              <div ref={playerContainerRef} className="w-full h-full" />
+            </div>
+          )}
 
-        <div className="absolute bottom-6 right-4 z-20 flex flex-col items-center gap-1">
-          <button
-            onClick={handleToggleLikeClick}
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 backdrop-blur-md active:scale-90 transition-transform hover:bg-black/60 border border-white/10"
-          >
-            <HeartIcon className={`h-6 w-6 ${isLiked ? 'fill-red-500 text-red-500' : 'text-white'}`} />
-          </button>
-          <span className="text-xs font-medium text-white drop-shadow-md">{likesCount}</span>
-        </div>
+          <div onClick={handleTogglePlay} className="absolute inset-0 cursor-pointer z-10" />
 
-        {isFirst && isActive && showScrollHint && (
-          <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 bg-black/60 px-4 py-2 rounded-full backdrop-blur-md animate-bounce pointer-events-none transition-opacity duration-500 border border-white/10">
-            <span className="text-xs text-white/90 font-medium">{hintText}</span>
-            <ChevronDownIcon className="h-4 w-4 text-white/90" />
+          {!isPlaying && (
+            <div className="absolute z-20 pointer-events-none rounded-full bg-black/50 p-5 backdrop-blur-md transition-all animate-in fade-in zoom-in-75">
+              <PlayIcon className="h-10 w-10 text-white fill-white translate-x-0.5" />
+            </div>
+          )}
+
+          <div className="absolute top-0 left-0 z-20 flex flex-col items-start pointer-events-none">
+            {reel.authorAvatar ? (
+              <img
+                src={reel.authorAvatar}
+                alt={reel.authorName}
+                className="h-14 w-14 rounded-br-2xl object-cover shadow-2xl border-r border-b border-white/20"
+              />
+            ) : (
+              <div className="h-14 w-14 rounded-br-2xl bg-gray-900/90 backdrop-blur-md flex items-center justify-center text-white shadow-2xl border-r border-b border-white/20">
+                <UserIcon className="h-6 w-6" />
+              </div>
+            )}
+            <span className="mt-1.5 ml-2 font-medium text-white drop-shadow-lg text-[11px] tracking-wide bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10">
+              @{reel.authorName}
+            </span>
           </div>
-        )}
+
+          <button
+            onClick={handleToggleMuteClick}
+            className="absolute top-4 right-4 z-20 rounded-full bg-black/40 p-3 text-white backdrop-blur-md hover:bg-black/60 transition-colors active:scale-95 border border-white/10"
+          >
+            {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
+          </button>
+
+          <div className="absolute bottom-6 right-4 z-20 flex flex-col items-center gap-1">
+            <button
+              onClick={handleToggleLikeClick}
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 backdrop-blur-md active:scale-90 transition-transform hover:bg-black/60 border border-white/10"
+            >
+              <HeartIcon
+                className={`h-6 w-6 ${isLiked ? 'fill-red-500 text-red-500' : 'text-white'}`}
+              />
+            </button>
+            <span className="text-xs font-medium text-white drop-shadow-md">{likesCount}</span>
+          </div>
+
+          {isFirst && isActive && showScrollHint && (
+            <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 bg-black/60 px-4 py-2 rounded-full backdrop-blur-md animate-bounce pointer-events-none transition-opacity duration-500 border border-white/10">
+              <span className="text-xs text-white/90 font-medium">{hintText}</span>
+              <ChevronDownIcon className="h-4 w-4 text-white/90" />
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  )
-})
+    )
+  }
+)
