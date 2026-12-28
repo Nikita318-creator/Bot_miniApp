@@ -135,25 +135,25 @@ export const BaseGameScreen: React.FC<BaseGameScreenProps> = ({
       </div>
 
       {/* Game + Waifu Split Layout */}
-      <main className="flex-1 flex flex-row items-center justify-center p-4 gap-6 overflow-hidden relative">
-        <div className="flex-1 flex flex-col items-center justify-center h-full max-w-md">
+      <main className="flex-1 min-h-0 flex flex-col lg:flex-row items-center justify-start lg:justify-center p-3 sm:p-4 gap-3 sm:gap-6 overflow-y-auto lg:overflow-hidden relative">
+        <div className="w-full lg:flex-1 flex flex-col items-center justify-center lg:h-full max-w-md shrink-0">
           {children && children({ score, updateScore, resetScore, currentPhotoUrl })}
         </div>
 
-        <div className="hidden lg:flex flex-col w-72 h-full max-h-[520px] rounded-2xl bg-slate-900/80 border border-white/10 p-3 shadow-2xl backdrop-blur-xl justify-between shrink-0">
-          <div className="relative w-full h-3/4 rounded-xl overflow-hidden border border-white/10 bg-slate-800">
+        <div className="flex flex-row lg:flex-col w-full lg:w-72 max-w-md lg:max-w-none h-32 sm:h-40 lg:h-full lg:max-h-[520px] rounded-2xl bg-slate-900/80 border border-white/10 p-2.5 sm:p-3 shadow-2xl backdrop-blur-xl items-center lg:items-stretch justify-between gap-3 shrink-0">
+          <div className="relative w-28 sm:w-36 lg:w-full h-full lg:h-3/4 rounded-xl overflow-hidden border border-white/10 bg-slate-800 shrink-0">
             <img
               src={currentPhotoUrl}
               alt={opponentName}
               className="w-full h-full object-cover transition-all duration-500"
             />
-            <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-rose-300">
+            <div className="absolute top-1.5 right-1.5 lg:top-2 lg:right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-rose-300">
               {t.stage} {photoIndex}/10
             </div>
           </div>
 
-          <div className="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
-            <p className="text-xs font-semibold text-rose-200 leading-relaxed">
+          <div className="flex-1 lg:flex-none h-full lg:h-auto lg:mt-3 p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-left lg:text-center flex items-center justify-center">
+            <p className="text-[11px] sm:text-xs font-semibold text-rose-200 leading-snug lg:leading-relaxed line-clamp-4 lg:line-clamp-none">
               "{t.challengeQuote}"
             </p>
           </div>
