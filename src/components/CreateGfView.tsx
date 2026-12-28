@@ -1,5 +1,5 @@
 import { assetUrl } from "../utils/assetUrl";
-import { type Locale } from '@/i18n/locale'
+import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect } from 'react'
 import { CreateGfModal } from './CreateGfModal'
@@ -19,43 +19,53 @@ interface CreateGfViewProps {
   onSelectChat?: (characterId: string) => void
 }
 
-// Массив романтичных и живых фраз от ИИ-подружки
-const CREATIVE_DESCRIPTIONS = [
-  "Hey babe, I missed you so much today... Come chat with me! ❤️",
-  "I've been thinking about you all day long... What are we doing today?",
-  "Your personal cutie is online and ready to keep you company~ ✨",
-  "Ready to whisper sweet thoughts in your ear all night long...",
-  "Can't wait to hear about your day! Tell me everything, sweetheart 💕",
-  "Always here for you, no matter what. Let's make some memories!",
-  "Just waiting for my favorite human... Is that you? 😘",
-  "I saved a special warm smile just for you today~"
-]
+const CREATIVE_DESCRIPTIONS: Record<Locale, string[]> = {
+  en: [
+    "Hey babe, I missed you so much today... Come chat with me! ❤️",
+    "I've been thinking about you all day long... What are we doing today?",
+    "Your personal cutie is online and ready to keep you company~ ✨",
+    "Ready to whisper sweet thoughts in your ear all night long...",
+    "Can't wait to hear about your day! Tell me everything, sweetheart 💕",
+    "Always here for you, no matter what. Let's make some memories!",
+    "Just waiting for my favorite human... Is that you? 😘",
+    "I saved a special warm smile just for you today~",
+  ],
+  ru: [
+    "Привет, малыш, я так скучала сегодня... Заходи поболтать! ❤️",
+    "Весь день думаю только о тебе... Чем займёмся?",
+    "Твоя малышка уже в сети и готова скрасить вечер~ ✨",
+    "Готова шептать тебе на ушко всю ночь напролёт...",
+    "Не дождусь узнать, как прошёл день! Расскажи всё, родной 💕",
+    "Всегда рядом, что бы ни случилось. Давай создадим воспоминания!",
+    "Жду своего любимого человека... Это ты? 😘",
+    "Приберегла для тебя сегодня особенную тёплую улыбку~",
+  ],
+}
 
-export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps) {
+export function CreateGfView({ onSelectChat, locale = 'en' }: CreateGfViewProps) {
   const [gfs, setGfs] = useState<CreatedGf[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  // 1. Загрузка персонажей из базы при старте
+  const tView = TRANSLATIONS[locale].createView
+  const tModal = TRANSLATIONS[locale].createModal
+
   useEffect(() => {
     const loadCharacters = async () => {
       try {
         const dbChars = await localDb.getCharacters()
         const allowedAvatarRegex = /myGF[1-8](\.[a-z]+)?$/i
+        const pool = CREATIVE_DESCRIPTIONS[locale]
 
         const formatted: CreatedGf[] = dbChars
           .filter((char) => allowedAvatarRegex.test(char.avatar))
           .map((char) => ({
             id: char.id,
             name: char.name,
-            role: 'Your Ideal AI Girlfriend',
+            role: TRANSLATIONS[locale].createView.idealRole,
             category: 'AI Girls',
             avatar: char.avatar,
             status: 'Active',
-            // ВСЕГДА берем случайную фразу из массива, полностью игнорируя БД
-            description:
-              CREATIVE_DESCRIPTIONS[
-                Math.floor(Math.random() * CREATIVE_DESCRIPTIONS.length)
-              ],
+            description: pool[Math.floor(Math.random() * pool.length)],
           }))
 
         setGfs(formatted)
@@ -65,9 +75,8 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
     }
 
     loadCharacters()
-  }, [])
+  }, [locale])
 
-  // 2. Сохранение нового персонажа и первого сообщения
   const handleCreatedNewGf = async (newGf: CreatedGf) => {
     try {
       await localDb.addCharacter({
@@ -80,15 +89,14 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
       await localDb.saveMessage({
         id: `msg_init_${Date.now()}`,
         role: 'assistant',
-        content: `Hey master... I'm ${newGf.name}. I was waiting for you! ❤️`,
+        content: tView.initialMessage.replace('{name}', newGf.name),
         timestamp: Date.now(),
         characterId: newGf.id,
       })
 
-      // Приводим созданного персонажа к нужному формату роли
       const updatedNewGf: CreatedGf = {
         ...newGf,
-        role: 'Your Ideal AI Girlfriend',
+        role: tView.idealRole,
       }
 
       setGfs((prev) => [updatedNewGf, ...prev])
@@ -105,10 +113,10 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
     <div className="flex flex-1 flex-col p-6 overflow-y-auto bg-surface-dark/50 select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white font-display">{locale === 'ru' ? 'Создай свою идеальную GF' : 'Create Your Ideal GF'}</h1>
-          <p className="text-sm text-white/60">
-            Design your dream companion, shape her personality, and start chatting
-          </p>
+          <h1 className="text-2xl font-bold text-white font-display">
+            {locale === 'ru' ? 'Создай свою идеальную GF' : 'Create Your Ideal GF'}
+          </h1>
+          <p className="text-sm text-white/60">{tView.subtitle}</p>
         </div>
         {gfs.length > 0 && (
           <button
@@ -126,10 +134,8 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
           <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-pink-500/20 to-purple-600/20 flex items-center justify-center mb-4 ring-1 ring-pink-500/30">
             <span className="text-2xl">✨</span>
           </div>
-          <h2 className="text-xl font-bold text-white mb-2 font-display">{locale === 'ru' ? 'Пока нет созданных AI-девушек' : 'No AI Girlfriends Created Yet'}</h2>
-          <p className="text-sm text-white/40 max-w-md mb-6">
-            You haven't created any AI girlfriends yet. Click the button below to build your first custom companion and start chatting!
-          </p>
+          <h2 className="text-xl font-bold text-white mb-2 font-display">{tView.emptyTitle}</h2>
+          <p className="text-sm text-white/40 max-w-md mb-6">{tView.emptyBody}</p>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
@@ -164,7 +170,7 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
                         {gf.name}
                       </h3>
                       <span className="text-[10px] uppercase font-bold text-white/30 px-2 py-0.5 rounded bg-white/5">
-                        {gf.category}
+                        {tModal.categoryGirls}
                       </span>
                     </div>
                     <p className="text-xs text-pink-400 font-medium truncate">{gf.role}</p>
@@ -179,7 +185,7 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
               <div className="flex items-center justify-between pt-3 border-t border-white/5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Online
+                  {tView.online}
                 </span>
 
                 <button
@@ -190,7 +196,7 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
                   }}
                   className="text-xs font-medium text-white/40 hover:text-white transition"
                 >
-                  Open Chat →
+                  {tView.openChat}
                 </button>
               </div>
             </div>
@@ -202,6 +208,7 @@ export function CreateGfView({ onSelectChat , locale = 'en' }: CreateGfViewProps
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onCreate={handleCreatedNewGf}
+        locale={locale}
       />
     </div>
   )
