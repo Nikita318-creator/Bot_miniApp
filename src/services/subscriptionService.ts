@@ -8,10 +8,18 @@ export interface SubscriptionPlan {
   priceStars: number
 }
 
+export type SubscriptionDebugState = {
+  initDataLen: number
+  userId: number | null
+  hasOpenInvoice: boolean
+  lastStatus: string
+}
+
 class SubscriptionService {
   private isSubscribed: boolean = false
   private priceStars: number = 500
   private loaded: boolean = false
+  private lastStatus: string = 'idle'
   private listeners: Set<(active: boolean) => void> = new Set()
 
   public subscribe(listener: (active: boolean) => void) {
@@ -29,6 +37,16 @@ class SubscriptionService {
     return window.Telegram?.WebApp?.initData || ''
   }
 
+  public get debugState(): SubscriptionDebugState {
+    const tg = window.Telegram?.WebApp
+    return {
+      initDataLen: (tg?.initData || '').length,
+      userId: tg?.initDataUnsafe?.user?.id ?? null,
+      hasOpenInvoice: typeof tg?.openInvoice === 'function',
+      lastStatus: this.lastStatus,
+    }
+  }
+
   public get monthlyPriceStars(): number {
     return this.priceStars
   }
@@ -44,6 +62,7 @@ class SubscriptionService {
   public async checkSubscriptionStatus(): Promise<boolean> {
     const initData = this.getInitData()
     if (!initData) {
+      this.lastStatus = 'empty_init_data'
       this.isSubscribed = false
       this.loaded = true
       this.notify()
@@ -57,21 +76,27 @@ class SubscriptionService {
         body: JSON.stringify({ init_data: initData }),
       })
 
+      const text = await response.text()
       if (!response.ok) {
-        console.error(`[SubscriptionService] status error: ${response.status}`)
+        this.lastStatus = `http_${response.status}:${text}`
+        this.loaded = true
+        this.notify()
         return this.isSubscribed
       }
 
-      const data = await response.json()
+      const data = JSON.parse(text)
       this.isSubscribed = Boolean(data.active)
       if (typeof data.price_stars === 'number' && data.price_stars > 0) {
         this.priceStars = data.price_stars
       }
+      this.lastStatus = `ok:active=${this.isSubscribed}`
       this.loaded = true
       this.notify()
       return this.isSubscribed
     } catch (err) {
-      console.error('[SubscriptionService] status fetch failed:', err)
+      this.lastStatus = `fetch_error:${String(err)}`
+      this.loaded = true
+      this.notify()
       return this.isSubscribed
     }
   }
@@ -81,7 +106,8 @@ class SubscriptionService {
     const initData = this.getInitData()
 
     if (!tg || !initData || typeof tg.openInvoice !== 'function') {
-      console.error('[SubscriptionService] Telegram WebApp openInvoice unavailable')
+      this.lastStatus = !initData ? 'pay_empty_init_data' : 'pay_no_open_invoice'
+      this.notify()
       return false
     }
 
@@ -92,22 +118,25 @@ class SubscriptionService {
         body: JSON.stringify({ init_data: initData, lang }),
       })
 
+      const text = await response.text()
       if (!response.ok) {
-        console.error(`[SubscriptionService] invoice error: ${response.status}`)
+        this.lastStatus = `invoice_http_${response.status}:${text}`
+        this.notify()
         return false
       }
 
-      const data = await response.json()
+      const data = JSON.parse(text)
       const invoiceLink: string | undefined = data.invoice_link
       if (!invoiceLink) {
-        console.error('[SubscriptionService] missing invoice_link in response')
+        this.lastStatus = 'invoice_missing_link'
+        this.notify()
         return false
       }
 
       return await new Promise<boolean>((resolve) => {
         tg.openInvoice(invoiceLink, async (status) => {
+          this.lastStatus = `invoice_status:${status}`
           if (status === 'paid') {
-            // Ждём пока Telegram доставит successful_payment в /webhook и обновит Firestore
             for (let i = 0; i < 6; i++) {
               const active = await this.checkSubscriptionStatus()
               if (active) {
@@ -121,11 +150,13 @@ class SubscriptionService {
             resolve(true)
             return
           }
+          this.notify()
           resolve(false)
         })
       })
     } catch (err) {
-      console.error('[SubscriptionService] purchasePlan failed:', err)
+      this.lastStatus = `pay_error:${String(err)}`
+      this.notify()
       return false
     }
   }
