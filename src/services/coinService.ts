@@ -16,9 +16,9 @@ export interface CoinPack {
 }
 
 export const COIN_PACKS: readonly CoinPack[] = [
-  { coins: 20, stars: 100, imagePath: '/photos/coin20.jpg' },
-  { coins: 100, stars: 200, imagePath: '/photos/coin100.jpg' },
-  { coins: 1000, stars: 300, badge: 'BEST', imagePath: '/photos/coin1000.jpg' },
+  { coins: 20, stars: 100, imagePath: '/photos/coin20.png' },
+  { coins: 100, stars: 200, imagePath: '/photos/coin100.png' },
+  { coins: 1000, stars: 300, badge: 'BEST', imagePath: '/photos/coin1000.png' },
 ]
 
 export interface CoinState {
