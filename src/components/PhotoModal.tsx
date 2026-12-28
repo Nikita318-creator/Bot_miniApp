@@ -11,184 +11,251 @@ const MAX_SCALE = 4
 export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
   const [scale, setScale] = useState(1)
   const [position, setPosition] = useState({ x: 0, y: 0 })
-  const [isInteracting, setIsInteracting] = useState(false)
+  const [animate, setAnimate] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
 
   const scaleRef = useRef(1)
   const posRef = useRef({ x: 0, y: 0 })
-  const dragStartRef = useRef({ x: 0, y: 0 })
-  const pinchStartDistRef = useRef<number | null>(null)
-  const pinchStartScaleRef = useRef(1)
+
+  const modeRef = useRef<'none' | 'pan' | 'pinch'>('none')
+  const panStartRef = useRef({ x: 0, y: 0 })
+  const pinchDistRef = useRef(0)
+  const pinchScaleRef = useRef(1)
+  const pinchCenterRef = useRef({ x: 0, y: 0 })
   const lastTapRef = useRef(0)
+  const rafRef = useRef<number | null>(null)
 
-  const clampPosition = useCallback((nextX: number, nextY: number, currentScale: number) => {
-    if (currentScale <= 1) return { x: 0, y: 0 }
-
+  const clampPos = useCallback((x: number, y: number, s: number) => {
+    if (s <= 1) return { x: 0, y: 0 }
     const container = containerRef.current
     const img = imgRef.current
-    if (!container || !img) return { x: nextX, y: nextY }
+    if (!container || !img) return { x, y }
 
     const cw = container.clientWidth
     const ch = container.clientHeight
-    const iw = img.clientWidth * currentScale
-    const ih = img.clientHeight * currentScale
+    const iw = img.clientWidth * s
+    const ih = img.clientHeight * s
 
     const maxX = Math.max(0, (iw - cw) / 2)
     const maxY = Math.max(0, (ih - ch) / 2)
 
     return {
-      x: Math.min(Math.max(nextX, -maxX), maxX),
-      y: Math.min(Math.max(nextY, -maxY), maxY),
+      x: Math.min(Math.max(x, -maxX), maxX),
+      y: Math.min(Math.max(y, -maxY), maxY),
     }
   }, [])
 
-  const applyTransform = useCallback(
-    (nextScale: number, nextPos: { x: number; y: number }, shouldClamp = true) => {
-      const clampedScale = Math.min(Math.max(MIN_SCALE, nextScale), MAX_SCALE)
-      const finalPos = shouldClamp ? clampPosition(nextPos.x, nextPos.y, clampedScale) : nextPos
+  const flushRender = useCallback(() => {
+    rafRef.current = null
+    setScale(scaleRef.current)
+    setPosition({ ...posRef.current })
+  }, [])
 
-      scaleRef.current = clampedScale
-      posRef.current = finalPos
-      setScale(clampedScale)
-      setPosition(finalPos)
+  const scheduleRender = useCallback(() => {
+    if (rafRef.current !== null) return
+    rafRef.current = requestAnimationFrame(flushRender)
+  }, [flushRender])
+
+  const setTransform = useCallback(
+    (nextScale: number, nextX: number, nextY: number, withAnim = false, clamp = true) => {
+      const s = Math.min(Math.max(MIN_SCALE, nextScale), MAX_SCALE)
+      const p = clamp ? clampPos(nextX, nextY, s) : { x: nextX, y: nextY }
+      scaleRef.current = s
+      posRef.current = p
+      setAnimate(withAnim)
+      scheduleRender()
     },
-    [clampPosition]
+    [clampPos, scheduleRender]
   )
 
   useEffect(() => {
     scaleRef.current = 1
     posRef.current = { x: 0, y: 0 }
-    pinchStartDistRef.current = null
+    modeRef.current = 'none'
     setScale(1)
     setPosition({ x: 0, y: 0 })
-    setIsInteracting(false)
+    setAnimate(false)
   }, [imageUrl])
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
 
+    const getCenterRelative = (clientX: number, clientY: number) => {
+      const rect = el.getBoundingClientRect()
+      return {
+        x: clientX - (rect.left + rect.width / 2),
+        y: clientY - (rect.top + rect.height / 2),
+      }
+    }
+
+    const getDist = (t0: Touch, t1: Touch) =>
+      Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY)
+
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
-      const factor = e.ctrlKey ? -0.01 : -0.004
-      const nextScale = scaleRef.current + e.deltaY * factor
-      applyTransform(nextScale, posRef.current, true)
-    }
+      const prevScale = scaleRef.current
+      const factor = e.ctrlKey ? -0.01 : -0.003
+      const nextScale = Math.min(Math.max(MIN_SCALE, prevScale + e.deltaY * factor), MAX_SCALE)
 
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [applyTransform])
-
-  const getTouchDistance = (touches: React.TouchList) => {
-    const dx = touches[0].clientX - touches[1].clientX
-    const dy = touches[0].clientY - touches[1].clientY
-    return Math.hypot(dx, dy)
-  }
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 2) {
-      pinchStartDistRef.current = getTouchDistance(e.touches)
-      pinchStartScaleRef.current = scaleRef.current
-      dragStartRef.current = { ...posRef.current }
-      setIsInteracting(true)
-      return
-    }
-
-    if (e.touches.length === 1) {
-      const now = Date.now()
-      if (now - lastTapRef.current < 280) {
-        const targetScale = scaleRef.current > 1.05 ? 1 : 2.5
-        applyTransform(targetScale, { x: 0, y: 0 }, true)
-        lastTapRef.current = 0
+      if (nextScale <= 1.01) {
+        setTransform(1, 0, 0, false, true)
         return
       }
-      lastTapRef.current = now
 
-      if (scaleRef.current > 1) {
-        setIsInteracting(true)
-        dragStartRef.current = {
-          x: e.touches[0].clientX - posRef.current.x,
-          y: e.touches[0].clientY - posRef.current.y,
+      const c = getCenterRelative(e.clientX, e.clientY)
+      const ratio = nextScale / prevScale
+      const nextX = c.x - (c.x - posRef.current.x) * ratio
+      const nextY = c.y - (c.y - posRef.current.y) * ratio
+      setTransform(nextScale, nextX, nextY, false, true)
+    }
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault()
+        const t0 = e.touches[0]
+        const t1 = e.touches[1]
+        modeRef.current = 'pinch'
+        pinchDistRef.current = Math.max(1, getDist(t0, t1))
+        pinchScaleRef.current = scaleRef.current
+        pinchCenterRef.current = getCenterRelative(
+          (t0.clientX + t1.clientX) / 2,
+          (t0.clientY + t1.clientY) / 2
+        )
+        panStartRef.current = { ...posRef.current }
+        setAnimate(false)
+        return
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0]
+        const now = Date.now()
+        if (now - lastTapRef.current < 280) {
+          lastTapRef.current = 0
+          modeRef.current = 'none'
+          if (scaleRef.current > 1.05) {
+            setTransform(1, 0, 0, true, true)
+          } else {
+            const c = getCenterRelative(t.clientX, t.clientY)
+            const target = 2.5
+            const ratio = target / scaleRef.current
+            setTransform(target, -c.x * (ratio - 1), -c.y * (ratio - 1), true, true)
+          }
+          return
+        }
+        lastTapRef.current = now
+
+        if (scaleRef.current > 1) {
+          e.preventDefault()
+          modeRef.current = 'pan'
+          panStartRef.current = {
+            x: t.clientX - posRef.current.x,
+            y: t.clientY - posRef.current.y,
+          }
+          setAnimate(false)
         }
       }
     }
-  }
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 2 && pinchStartDistRef.current) {
-      e.preventDefault()
-      const dist = getTouchDistance(e.touches)
-      const nextScale = pinchStartScaleRef.current * (dist / pinchStartDistRef.current)
-      applyTransform(nextScale, posRef.current, false)
-      return
-    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (modeRef.current === 'pinch' && e.touches.length >= 2) {
+        e.preventDefault()
+        const t0 = e.touches[0]
+        const t1 = e.touches[1]
+        const dist = getDist(t0, t1)
+        const nextScale = Math.min(
+          Math.max(MIN_SCALE, pinchScaleRef.current * (dist / pinchDistRef.current)),
+          MAX_SCALE
+        )
 
-    if (e.touches.length === 1 && isInteracting && scaleRef.current > 1) {
-      e.preventDefault()
-      applyTransform(
-        scaleRef.current,
-        {
-          x: e.touches[0].clientX - dragStartRef.current.x,
-          y: e.touches[0].clientY - dragStartRef.current.y,
-        },
-        false
-      )
-    }
-  }
+        const prevScale = pinchScaleRef.current
+        const ratio = nextScale / prevScale
+        const c = pinchCenterRef.current
+        const nextX = c.x - (c.x - panStartRef.current.x) * ratio
+        const nextY = c.y - (c.y - panStartRef.current.y) * ratio
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (e.touches.length < 2) {
-      pinchStartDistRef.current = null
-    }
-    if (e.touches.length === 0) {
-      setIsInteracting(false)
-      if (scaleRef.current <= 1.01) {
-        applyTransform(1, { x: 0, y: 0 }, true)
-      } else {
-        applyTransform(scaleRef.current, posRef.current, true)
+        setTransform(nextScale, nextX, nextY, false, false)
+        return
+      }
+
+      if (modeRef.current === 'pan' && e.touches.length === 1 && scaleRef.current > 1) {
+        e.preventDefault()
+        const t = e.touches[0]
+        const rawX = t.clientX - panStartRef.current.x
+        const rawY = t.clientY - panStartRef.current.y
+        setTransform(scaleRef.current, rawX, rawY, false, false)
       }
     }
-  }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 0) {
+        modeRef.current = 'none'
+        if (scaleRef.current <= 1.05) {
+          setTransform(1, 0, 0, true, true)
+        } else {
+          setTransform(scaleRef.current, posRef.current.x, posRef.current.y, true, true)
+        }
+      } else if (e.touches.length === 1 && scaleRef.current > 1) {
+        const t = e.touches[0]
+        modeRef.current = 'pan'
+        panStartRef.current = {
+          x: t.clientX - posRef.current.x,
+          y: t.clientY - posRef.current.y,
+        }
+      }
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd, { passive: false })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: false })
+
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    }
+  }, [setTransform])
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (scaleRef.current <= 1) return
-    setIsInteracting(true)
-    dragStartRef.current = {
+    modeRef.current = 'pan'
+    panStartRef.current = {
       x: e.clientX - posRef.current.x,
       y: e.clientY - posRef.current.y,
     }
+    setAnimate(false)
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isInteracting || scaleRef.current <= 1) return
-    applyTransform(
+    if (modeRef.current !== 'pan' || scaleRef.current <= 1) return
+    setTransform(
       scaleRef.current,
-      {
-        x: e.clientX - dragStartRef.current.x,
-        y: e.clientY - dragStartRef.current.y,
-      },
+      e.clientX - panStartRef.current.x,
+      e.clientY - panStartRef.current.y,
+      false,
       false
     )
   }
 
   const handleMouseUp = () => {
-    if (!isInteracting) return
-    setIsInteracting(false)
-    if (scaleRef.current <= 1.01) {
-      applyTransform(1, { x: 0, y: 0 }, true)
-    } else {
-      applyTransform(scaleRef.current, posRef.current, true)
-    }
+    if (modeRef.current !== 'pan') return
+    modeRef.current = 'none'
+    setTransform(scaleRef.current, posRef.current.x, posRef.current.y, true, true)
   }
 
   return (
@@ -211,9 +278,6 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
         ref={containerRef}
         className="relative flex h-full w-full items-center justify-center overflow-hidden p-4 touch-none"
         onClick={(e) => e.stopPropagation()}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -224,7 +288,7 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
           src={imageUrl}
           alt="Full screen photo"
           className={`max-h-[85vh] max-w-[90vw] object-contain will-change-transform ${
-            isInteracting ? 'transition-none' : 'transition-transform duration-100 ease-out'
+            animate ? 'transition-transform duration-150 ease-out' : 'transition-none'
           } ${scale > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}`}
           style={{
             transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,

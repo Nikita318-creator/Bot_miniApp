@@ -1,4 +1,3 @@
-
 // src/components/MessageBubble.tsx
 
 import { useState, useEffect } from 'react'
@@ -243,8 +242,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                 </div>
               )
             })()}
-              </div>
-            )}
 
             {message.isAudio ? (
               <div className="px-3 py-2 min-w-[220px]">
@@ -373,7 +370,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
           </div>
         </div>
       )}
-</>
+    </>
   )
 }
 
