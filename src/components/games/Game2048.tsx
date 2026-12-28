@@ -324,7 +324,7 @@ export const Game2048: React.FC<GameProps> = ({
       gameId="2048"
       gameIndex={1}
       title="2048"
-      rulesText={isRu ? "Сдвигайте плитки свайпами или стрелками. Одинаковые объединяются. Соберите 2048 для победы!" : GAME_RULES}
+      rulesText={getGameRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >

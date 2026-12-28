@@ -457,7 +457,7 @@ export const CheckersGame: React.FC<GameProps> = ({
       gameId="checkers"
       gameIndex={3}
       title={isRu ? "Шашки" : "Checkers"}
-      rulesText={isRu ? "8x8 доска. Бейте шашки соперника по диагонали (взятие обязательно). Дамка ходит в обе стороны. Проигравший снимает элемент одежды." : CHECKERS_RULES}
+      rulesText={getCheckersRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >

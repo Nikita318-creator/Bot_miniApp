@@ -175,7 +175,7 @@ export const TicTacToeGame: React.FC<GameProps> = ({
       gameId="tictactoe"
       gameIndex={1}
       title={isRu ? "Крестики-нолики" : "Tic-Tac-Toe"}
-      rulesText={isRu ? "Ставьте X и O на поле 3x3. Кто соберёт ряд из 3 — побеждает." : TIC_TAC_TOE_RULES}
+      rulesText={getTicTacToeRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >

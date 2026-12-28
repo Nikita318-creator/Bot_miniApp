@@ -136,7 +136,7 @@ export const MemoryCardsGame: React.FC<GameProps> = ({
       gameId="memory_cards"
       gameIndex={2}
       title={isRu ? "Мемори" : "Memory Cards"}
-      rulesText={isRu ? "Открывайте карточки и находите пары. С каждым уровнем сетка растёт." : MEMORY_GAME_RULES}
+      rulesText={getMemoryGameRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >

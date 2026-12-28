@@ -28,7 +28,7 @@ export const SlidingPuzzleGame: React.FC<GameProps> = ({
       gameId="sliding_puzzle"
       gameIndex={3}
       title={isRu ? "Пятнашки" : "Sliding Puzzle"}
-      rulesText={isRu ? "Сдвигайте плитки в пустую клетку, чтобы собрать картинку. Удерживайте глаз для подсказки." : SLIDING_PUZZLE_RULES}
+      rulesText={getSlidingPuzzleRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >

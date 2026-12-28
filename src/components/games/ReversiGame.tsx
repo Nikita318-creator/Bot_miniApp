@@ -335,7 +335,7 @@ export const ReversiGame: React.FC<GameProps> = ({
       gameId="reversi"
       gameIndex={2}
       title={isRu ? "Реверси" : "Reversi"}
-      rulesText={isRu ? "Зажимайте фишки соперника между своими, чтобы перевернуть их. Побеждает тот, у кого больше фишек." : REVERSI_RULES}
+      rulesText={getReversiRules()}
       opponentName={isRu ? "AI Вайфу" : "AI Waifu"}
       onBack={onBack}
     >
