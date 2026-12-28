@@ -11,6 +11,7 @@ import { ReelsView, ReelItem } from '@/components/ReelsView'
 import { GamesView } from '@/components/GamesView'
 import { useChat } from '@/hooks/useChat'
 import { ttsService } from '@/services/ttsService'
+import { subscriptionService } from '@/services/subscriptionService'
 import { feedPool, friendsPool } from '@/components/feedVM'
 import type { CharacterRecord, MessageRecord, Character } from '@/types/chat'
 import { detectInitialLocale, saveLocale, type Locale } from '@/i18n/locale'
@@ -46,6 +47,12 @@ export function App() {
     deleteMessage,
     clearHistory,
   } = useChat(selectedCharId, activeCharRecord?.avatar)
+
+  useEffect(() => {
+    window.Telegram?.WebApp?.ready?.()
+    window.Telegram?.WebApp?.expand?.()
+    subscriptionService.checkSubscriptionStatus()
+  }, [])
 
   const loadSummariesAndReels = useCallback(async () => {
     const targetPool = reelsSubTab === 'friends' ? friendsPool : feedPool

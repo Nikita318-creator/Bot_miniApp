@@ -180,14 +180,14 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                   src={message.imageUrl}
                   alt="Photo response"
                   className={`max-h-80 w-full object-cover rounded-xl transition-all duration-300 ${
-                    !hasSub ? 'blur-xl scale-105 select-none' : ''
+                    !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
                   }`}
                   loading="lazy"
                 />
                 {!hasSub && (
-                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
-                    <span className="text-2xl">🔒</span>
-                    <span className="text-xs font-semibold text-white/90">{tm.unlockPhoto}</span>
+                  <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
+                    <span className="text-2xl drop-shadow">🔒</span>
+                    <span className="text-xs font-semibold text-white drop-shadow">{tm.unlockPhoto}</span>
                   </div>
                 )}
               </div>
@@ -195,7 +195,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
 
             {/* Видео */}
             {message.videoUrl && (
-              <div 
+              <div
                 className="relative mb-2 overflow-hidden rounded-xl cursor-pointer group"
                 onClick={handleVideoClick}
               >
@@ -205,13 +205,13 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                   preload="metadata"
                   loop
                   className={`max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
-                    !hasSub ? 'blur-xl scale-105 select-none' : ''
+                    !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
                   }`}
                 />
                 {!hasSub ? (
-                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
-                    <span className="text-2xl">🔒</span>
-                    <span className="text-xs font-semibold text-white/90">{tm.unlockVideo}</span>
+                  <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
+                    <span className="text-2xl drop-shadow">🔒</span>
+                    <span className="text-xs font-semibold text-white drop-shadow">{tm.unlockVideo}</span>
                   </div>
                 ) : (
                   <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors flex items-center justify-center">
@@ -304,7 +304,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
           </button>
-          
+
           <div className="my-1 h-[1px] bg-white/10" />
 
           <button
@@ -328,11 +328,11 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
       )}
 
       {isVideoOpen && message.videoUrl && (
-        <div 
+        <div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setIsVideoOpen(false)}
         >
-          <div 
+          <div
             className="relative max-w-4xl w-full max-h-[90vh] flex items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
