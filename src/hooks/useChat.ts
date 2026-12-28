@@ -446,9 +446,6 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
     async (text: string) => {
       if (!activeCharacterId) return
 
-      const quota = await messageLimitService.consumeOnServer()
-      if (!quota.allowed) return
-
       const locale = detectInitialLocale() === 'ru' ? 'ru' : 'en'
       const fallbackText = getFallbackMockText(locale)
       const currentLayout =
@@ -488,6 +485,12 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
 
       setMessages((prev) => [...prev, userMessage])
       await persistMessage(userMessage, activeCharacterId)
+
+      const quota = await messageLimitService.consumeOnServer()
+      if (quota.showPaywall || quota.quotaExceeded || !quota.allowed) {
+        window.dispatchEvent(new CustomEvent('open-paywall'))
+        return
+      }
 
       if (isPhotoRequest(text)) {
         await sendMediaAction('photo')

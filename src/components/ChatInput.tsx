@@ -39,14 +39,19 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`
   }, [value])
 
+  useEffect(() => {
+    const handleOpenPaywall = () => setIsPaywallOpen(true)
+    window.addEventListener('open-paywall', handleOpenPaywall)
+    return () => window.removeEventListener('open-paywall', handleOpenPaywall)
+  }, [])
+
   const processAndSend = (textToSend: string) => {
     const trimmed = textToSend.trim()
     if (!trimmed || disabled) return
-    if (messageLimitService.shouldShowPaywall(trimmed)) {
+    if (messageLimitService.isAudioMessagePrompt(trimmed)) {
       setIsPaywallOpen(true)
       return
     }
-    messageLimitService.incrementCount()
     onSend(trimmed)
     setValue('')
     requestAnimationFrame(() => textareaRef.current?.focus())
