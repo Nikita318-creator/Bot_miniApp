@@ -71,10 +71,10 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
   return (
     <>
       <div className="border-t border-white/[0.06] bg-surface-raised/70 px-3 py-2.5 sm:p-4 backdrop-blur-xl" onClick={() => textareaRef.current?.focus()}>
-        <div className="mb-2 flex gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap pb-1 sm:pb-0 no-scrollbar">
+        <div className="mb-2 flex gap-2 overflow-x-auto flex-nowrap sm:flex-wrap no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {promptSuggestions.map((suggestion) => (
             <button key={suggestion} type="button" onClick={(e) => { e.stopPropagation(); processAndSend(suggestion) }} disabled={disabled}
-              className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-md transition-all hover:bg-white/15 hover:text-white active:scale-95 disabled:opacity-30">
+              className="shrink-0 rounded-full bg-white/[0.08] px-3.5 py-1.5 text-sm font-medium text-white/90 backdrop-blur-md transition-all hover:bg-white/15 hover:text-white active:scale-95 disabled:opacity-30">
               {suggestion}
             </button>
           ))}
@@ -82,7 +82,7 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
         <div className="glass flex items-end gap-2 sm:gap-3 rounded-2xl p-1.5 sm:p-2">
           <textarea ref={textareaRef} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={handleKeyDown}
             placeholder={t.placeholder} rows={1}
-            className="max-h-[110px] min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm sm:text-[16px] text-white placeholder-white/30 outline-none" />
+            className="max-h-[110px] min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-[16px] text-white placeholder-white/30 outline-none" />
           <button type="button" onClick={() => processAndSend(value)} disabled={!value.trim() || disabled}
             className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent-glow to-purple-600 text-white transition-all hover:scale-105 hover:shadow-lg hover:shadow-accent/25 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
             aria-label={t.send}>

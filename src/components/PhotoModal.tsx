@@ -50,17 +50,6 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
 
   const handleMouseUp = () => setIsDragging(false)
 
-  // Скачивание файла на компьютер
-  const handleDownload = () => {
-    const link = document.createElement('a')
-    link.href = imageUrl
-    const fileName = imageUrl.split('/').pop() || 'photo.jpg'
-    link.download = fileName
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md select-none"
@@ -74,20 +63,6 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
       >
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-
-      {/* Кнопка Скачать внизу по центру */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          handleDownload()
-        }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-all active:scale-95 ring-1 ring-white/20"
-        title="Download photo"
-      >
-        <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
       </button>
 
