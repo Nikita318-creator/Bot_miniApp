@@ -1,5 +1,5 @@
 import { assetUrl } from "../utils/assetUrl";
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { subscriptionService } from '@/services/subscriptionService'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -23,19 +23,8 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
   locale = 'en',
 }) => {
   const [isLoading, setIsLoading] = useState(false)
-  const [debugText, setDebugText] = useState('')
   const t = TRANSLATIONS[locale].basePaywall
   const priceStars = subscriptionService.monthlyPriceStars
-
-  useEffect(() => {
-    if (!isOpen) return
-    const syncDebug = () => {
-      const d = subscriptionService.debugState
-      setDebugText(`uid=${d.userId ?? '-'} len=${d.initDataLen} inv=${d.hasOpenInvoice ? 1 : 0} ${d.lastStatus}`)
-    }
-    syncDebug()
-    return subscriptionService.subscribe(syncDebug)
-  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -43,8 +32,6 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
     setIsLoading(true)
     try {
       const ok = await fn()
-      const d = subscriptionService.debugState
-      setDebugText(`uid=${d.userId ?? '-'} len=${d.initDataLen} inv=${d.hasOpenInvoice ? 1 : 0} ${d.lastStatus}`)
       if (ok) {
         onOk?.()
         onClose()
@@ -94,7 +81,6 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
                 </div>
               </div>
             </div>
-            <p className="text-center text-xs text-white/50">{t.cancelAnytime}</p>
             <button
               onClick={() => runAction(() => subscriptionService.purchasePlan('monthly', locale), onSuccessPurchase)}
               disabled={isLoading}
@@ -106,11 +92,6 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
                   ? `⭐ Оплатить ${priceStars} Stars (30 дней)`
                   : `⭐ Pay ${priceStars} Stars (30 days)`}
             </button>
-            {debugText && (
-              <div className="break-all text-center text-[11px] text-amber-300/90">
-                {debugText}
-              </div>
-            )}
             <div className="flex justify-center gap-6 text-xs text-white/40 pt-1">
               <button onClick={() => runAction(() => subscriptionService.restorePurchases())} className="hover:text-white/70">
                 {t.restore}
