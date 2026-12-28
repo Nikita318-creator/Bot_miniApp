@@ -36,16 +36,7 @@ interface SavedCheckersState {
 
 const CHECKERS_STORAGE_KEY = 'checkers_saved_game_state'
 
-const CHECKERS_RULES = `
-• Board & Pieces: Played on an 8x8 grid. You play as Red pieces (bottom), AI Waifu plays as Dark/Purple pieces (top).
-• Movement: Regular pieces move diagonally forward by 1 cell into empty dark squares.
-• Capturing: Jump over an adjacent opponent piece diagonally into an empty space to capture it.
-• Mandatory Capture: If a capture move is available, you MUST capture!
-• Kings: Reaching the opposite end transforms your piece into a King (👑), allowing backward diagonal movement & jumps!
-• Winning & Blocked Rules: Eliminate all opponent pieces OR block them so they have no valid legal moves.
-• Draw Rule: 40 consecutive moves without any captures results in an automatic DRAW.
-• Challenge Rule: The loser of the round takes off one item of clothing!
-`
+const CHECKERS_RULES = isRu ? `• Доска 8x8: вы играете красными (снизу), ИИ — тёмными (сверху).\n• Ход: обычные шашки идут по диагонали вперёд на 1 клетку.\n• Взятие: перепрыгните шашку соперника на свободную клетку.\n• Обязательное взятие: если можно сбить — бить обязательно.\n• Дамка: дойдя до края, шашка становится дамкой (👑) и ходит/бьёт в обе стороны.\n• Победа: сбить все шашки соперника или запереть их.\n• Ничья: 40 ходов без взятий.\n• Испытание: проигравший раунд снимает один элемент одежды.` : `• Board & Pieces: 8x8 grid. You are Red (bottom), AI is Dark (top).\n• Movement: Regular pieces move diagonally forward by 1 square.\n• Capturing: Jump over an adjacent opponent piece into an empty square.\n• Mandatory Capture: If a capture is available, you MUST take it.\n• Kings: Reaching the far edge crowns a King (👑) with backward moves & jumps.\n• Win/Block: Capture all opponent pieces or block all legal moves.\n• Draw: 40 consecutive moves without captures.\n• Challenge: The loser removes one item of clothing.`
 
 export const CheckersGame: React.FC<GameProps> = ({
   onBack }) => {

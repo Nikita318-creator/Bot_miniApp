@@ -9,14 +9,7 @@ interface GameProps {
   onBack: () => void
 }
 
-const SLIDING_PUZZLE_RULES = `
-• Slide the tiles into the empty space to reconstruct the hidden image.
-• Rounds 1 to 4 use a 3x3 grid (8 tiles).
-• Round 5+ increases difficulty to a 4x4 grid (15 tiles)!
-• Numbers on tiles are shown for Levels 1–2 and hidden from Level 3 onwards.
-• Hold down the Eye icon 👁️ at any time to peek at the target image!
-• Progress is automatically saved so you can resume anytime.
-`
+const SLIDING_PUZZLE_RULES = isRu ? `• Сдвигайте плитки в пустую клетку, чтобы собрать картинку.\n• Раунды 1–4: сетка 3x3 (8 плиток).\n• Раунд 5+: сетка 4x4 (15 плиток).\n• Подсказки с номерами видны на 1–2 уровнях, дальше скрыты.\n• Удерживайте иконку глаза 👁️, чтобы подсмотреть исходное фото.\n• Прогресс сохраняется автоматически.` : `• Slide tiles into the empty space to reconstruct the image.\n• Rounds 1–4: 3x3 grid (8 tiles).\n• Round 5+: 4x4 grid (15 tiles).\n• Tile numbers show on Levels 1–2 and are hidden from Level 3+.\n• Hold 👁️ to peek at the target picture.\n• Progress is saved automatically.`
 
 export const SlidingPuzzleGame: React.FC<GameProps> = ({
   onBack }) => {

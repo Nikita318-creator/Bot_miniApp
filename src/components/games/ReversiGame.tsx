@@ -27,14 +27,7 @@ const CELL_WEIGHTS = [
   100, -20,  10,   5,   5,  10, -20, 100,
 ]
 
-const REVERSI_RULES = `
-• Reversi (Othello) is played on an 8x8 grid.
-• You play as Dark Discs (Black) and AI Waifu plays as Light Discs (White).
-• Outflank your opponent's discs to flip them to your color.
-• A valid move must trap one or more opponent discs between your placed disc and another disc of your color along any straight line (horizontal, vertical, or diagonal).
-• If a player has no valid moves, their turn is skipped.
-• The game ends when neither player can move or the board is full. The player with the most discs wins!
-`
+const REVERSI_RULES = isRu ? `• Реверси (Отелло): поле 8x8. Вы играете тёмными, ИИ — светлыми.\n• Захват: зажмите фишки соперника между своей новой и старой фишкой по горизонтали, вертикали или диагонали.\n• Пропуск хода: если допустимых ходов нет, ход переходит сопернику.\n• Победа: игра кончается при заполнении поля или отсутствии ходов; побеждает перевес фишек.` : `• Reversi (Othello): 8x8 board. You are Dark, AI is Light.\n• Outflank: Trap opponent discs between your placed disc and another disc of yours in any straight line.\n• Pass: If no legal move exists, the turn passes.\n• Win: Ends when board is full or neither player can move; most discs wins.`
 
 const LOCAL_STORAGE_KEY = 'reversi_board_state'
 

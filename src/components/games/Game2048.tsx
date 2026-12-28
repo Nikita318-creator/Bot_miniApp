@@ -25,12 +25,7 @@ interface Saved2048State {
 
 const STORAGE_KEY_2048 = 'game_2048_saved_state'
 
-const GAME_RULES = `
-• Slide tiles using Arrow keys, Mouse Drag (click & swipe), or Mobile Touch Swipes.
-• When two tiles with the same number touch, they merge into one!
-• Goal: Reach the 2048 tile to WIN the round and reveal the next waifu stage!
-• If the board fills up with no valid moves left, you lose the round.
-`
+const GAME_RULES = isRu ? `• Управление: стрелки клавиатуры, перетаскивание мышью или свайпы на экране.\n• Объединение: плитки с одинаковым числом сливаются при столкновении.\n• Цель: собрать плитку 2048, чтобы выиграть раунд и открыть следующий этап.\n• Поражение: поле заполнено и допустимых ходов больше нет.` : `• Controls: Arrow keys, mouse drag, or touch swipes.\n• Merging: Matching tiles merge into one when they collide.\n• Goal: Reach 2048 to win the round and unlock the next stage.\n• Loss: The board is full with no valid moves left.`
 
 let tileIdCounter = 0
 

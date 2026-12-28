@@ -15,17 +15,7 @@ interface CardItem {
   isPlaceholder?: boolean
 }
 
-const MEMORY_GAME_RULES = `
-• Flip cards to find matching pairs of avatars.
-• Match all pairs on the board to win the round!
-• Grid size expands as you progress:
-  - Level 1: 3x3 Grid
-  - Level 2: 3x4 Grid
-  - Level 3: 4x4 Grid
-  - Level 4: 5x4 Grid
-  - Level 5+: 6x4 Grid
-• Challenge Rule: Defeat the AI Waifu by completing the memory grid to strip her down!
-`
+const MEMORY_GAME_RULES = isRu ? `• Открывайте карточки и находите одинаковые пары.\n• Откройте все пары на поле, чтобы победить в раунде.\n• Размер сетки растёт с уровнем: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.\n• Испытание: побеждайте ИИ, чтобы открывать следующие этапы.` : `• Flip cards to find matching pairs.\n• Match all pairs on the board to win the round.\n• Grid grows by level: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.\n• Challenge: Clear the grid to unlock the next stage.`
 
 export const MemoryCardsGame: React.FC<GameProps> = ({
   onBack }) => {

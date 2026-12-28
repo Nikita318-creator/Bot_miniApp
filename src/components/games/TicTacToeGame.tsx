@@ -19,14 +19,7 @@ const WINNING_COMBOS = [
   [2, 4, 6],
 ]
 
-const TIC_TAC_TOE_RULES = `
-• The game is played on a 3x3 grid.
-• You play as "X" and AI Waifu plays as "O".
-• Take turns placing your mark in an empty square.
-• The first player to get 3 marks in a row (horizontally, vertically, or diagonally) wins!
-• If all 9 squares are full and no player has 3 in a row, it's a draw.
-• Challenge Rule: The loser removes one item of choice!
-`
+const TIC_TAC_TOE_RULES = isRu ? `• Игра идёт на поле 3x3. Вы — X, ИИ — O.\n• Ставьте знаки по очереди в пустые клетки.\n• Побеждает тот, кто первым соберёт 3 в ряд (по горизонтали, вертикали или диагонали).\n• Если все 9 клеток заняты — ничья.\n• Испытание: проигравший снимает один элемент одежды.` : `• Played on a 3x3 grid. You are X, AI is O.\n• Take turns placing marks in empty squares.\n• First to align 3 marks horizontally, vertically, or diagonally wins.\n• Full board with no line is a draw.\n• Challenge: The loser removes one item of clothing.`
 
 export const TicTacToeGame: React.FC<GameProps> = ({
   onBack }) => {
