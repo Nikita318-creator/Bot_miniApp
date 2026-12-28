@@ -122,6 +122,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const lastAppendHeightRef = useRef(0)
   const sourcePoolRef = useRef<ReelItem[] | string[]>(feedPool)
 
   const isDraggingRef = useRef(false)
@@ -194,7 +195,9 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
       setActiveIndex(newIndex)
     }
 
-    if (newIndex >= items.length - 3) {
+    const sh = containerRef.current.scrollHeight
+    if (newIndex >= items.length - 3 && sh !== lastAppendHeightRef.current) {
+      lastAppendHeightRef.current = sh
       appendMoreItems()
     }
   }
@@ -328,6 +331,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
+        style={{ overflowAnchor: "none" }}
         className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none bg-black relative select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
