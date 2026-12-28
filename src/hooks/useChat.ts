@@ -1,4 +1,3 @@
-
 import { assetUrl } from '../utils/assetUrl'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -486,12 +485,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
       setMessages((prev) => [...prev, userMessage])
       await persistMessage(userMessage, activeCharacterId)
 
-      const quota = await messageLimitService.consumeOnServer()
-      if (quota.showPaywall || quota.quotaExceeded || !quota.allowed) {
-        window.dispatchEvent(new CustomEvent('open-paywall'))
-        return
-      }
-
+      // Фото и видео не относятся к текстовому лимиту — обрабатываем до списания квоты
       if (isPhotoRequest(text)) {
         await sendMediaAction('photo')
         return
@@ -499,6 +493,12 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
 
       if (isVideoRequest(text)) {
         await sendMediaAction('video')
+        return
+      }
+
+      const quota = await messageLimitService.consumeOnServer()
+      if (quota.showPaywall || quota.quotaExceeded || !quota.allowed) {
+        window.dispatchEvent(new CustomEvent('open-paywall'))
         return
       }
 

@@ -1,6 +1,6 @@
 import { subscriptionService } from './subscriptionService'
 
-const API_BASE = 'https://mia-tg-bot-service-4fxqmtu2wq-uc.a.run.app'
+const API_BASE = 'https://mia-tg-bot-service-138319918962.us-central1.run.app'
 const DAILY_LIMIT = 10
 
 interface QuotaResponse {
@@ -93,25 +93,13 @@ class MessageLimitService {
     if (data && typeof data.used === 'number') this.cachedUsed = data.used
     if (data && typeof data.remaining === 'number') this.cachedRemaining = data.remaining
 
-    if (data?.active || data?.unlimited) {
+    if (status === 200 && (data?.active || data?.unlimited)) {
       return {
         allowed: true,
         quotaExceeded: false,
         showPaywall: false,
         used: this.cachedUsed,
         remaining: this.cachedLimit,
-        limit: this.cachedLimit,
-      }
-    }
-
-    if (status === 409 || data?.show_paywall) {
-      this.cachedRemaining = 0
-      return {
-        allowed: false,
-        quotaExceeded: true,
-        showPaywall: true,
-        used: this.cachedUsed,
-        remaining: 0,
         limit: this.cachedLimit,
       }
     }
@@ -127,12 +115,14 @@ class MessageLimitService {
       }
     }
 
+    // Fail-closed: любая ошибка (409, 401, 403, 5xx, сеть, пустой initData) — без подписки только paywall
+    this.cachedRemaining = 0
     return {
-      allowed: true,
-      quotaExceeded: false,
-      showPaywall: false,
+      allowed: false,
+      quotaExceeded: status === 409 || Boolean(data?.show_paywall),
+      showPaywall: true,
       used: this.cachedUsed,
-      remaining: this.cachedRemaining,
+      remaining: 0,
       limit: this.cachedLimit,
     }
   }
