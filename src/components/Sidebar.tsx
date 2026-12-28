@@ -1,9 +1,13 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import type { Character } from '@/types/chat'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
 interface SidebarProps {
   character: Character
   locale?: Locale
+  isOpen?: boolean
+  onClose?: () => void
 }
 
 interface GirlProfile {
@@ -74,31 +78,74 @@ function getProfileForAvatar(avatarPath: string | undefined, locale: Locale): Gi
   }
 }
 
-export function Sidebar({ character, locale = 'en' }: SidebarProps) {
+export function Sidebar({ character, locale = 'en', isOpen = true, onClose }: SidebarProps) {
   const profile = getProfileForAvatar(character.avatar, locale)
   const t = TRANSLATIONS[locale].sidebar
-  return (
-    <aside className="flex w-72 shrink-0 flex-col border-r border-white/[0.06] bg-surface-dark/60 p-6 backdrop-blur-md select-none overflow-y-auto">
+
+  useEffect(() => {
+    if (!isOpen || !onClose) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  const content = (
+    <aside className="flex h-full w-full flex-col border-r border-white/10 bg-[#121318]/95 p-5 sm:p-6 backdrop-blur-xl select-none overflow-y-auto">
+      <div className="mb-4 flex items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-wider text-white/40">
+          {locale === 'ru' ? 'Профиль' : 'Profile'}
+        </span>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={locale === 'ru' ? 'Закрыть профиль' : 'Close profile'}
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-sm text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+          >
+            ✕
+          </button>
+        )}
+      </div>
       <div className="flex flex-col items-center text-center">
-        <div className="relative mb-4 h-28 w-28 overflow-hidden rounded-full ring-2 ring-accent/40 shadow-lg shadow-black/50">
+        <div className="relative mb-3 h-24 w-24 sm:h-28 sm:w-28 overflow-hidden rounded-full ring-2 ring-accent/40 shadow-lg shadow-black/50">
           <img src={character.avatar} alt={character.name} className="h-full w-full object-cover" />
         </div>
-        <h2 className="font-display text-2xl font-bold text-white tracking-wide">{character.name}</h2>
-        <span className="mt-1 inline-flex items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent border border-accent/20">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">{character.name}</h2>
+        <span className="mt-1.5 inline-flex items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent border border-accent/20">
           {profile.age} {t.yearsOld}
         </span>
       </div>
-      <div className="my-6 h-px w-full bg-white/[0.06]" />
+      <div className="my-5 h-px w-full bg-white/[0.08]" />
       <div className="flex flex-col gap-4 text-sm">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/30">{t.location}</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/35">{t.location}</span>
           <p className="mt-1 font-medium text-white/90 flex items-center gap-1.5">📍 {profile.location}</p>
         </div>
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/30">{t.about}</span>
-          <p className="mt-1 text-xs leading-relaxed text-white/70 bg-black/20 p-3 rounded-lg border border-white/5">{profile.bio}</p>
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/35">{t.about}</span>
+          <p className="mt-1 text-xs leading-relaxed text-white/75 bg-black/30 p-3 rounded-xl border border-white/10">{profile.bio}</p>
         </div>
       </div>
     </aside>
+  )
+
+  if (!onClose) return content
+  if (!isOpen || typeof document === 'undefined') return null
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9998] flex">
+      <button
+        type="button"
+        aria-label={locale === 'ru' ? 'Закрыть меню' : 'Close drawer'}
+        onClick={onClose}
+        className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity"
+      />
+      <div className="relative z-10 h-full w-[84vw] max-w-80 shadow-2xl animate-fade-in">
+        {content}
+      </div>
+    </div>,
+    document.body
   )
 }

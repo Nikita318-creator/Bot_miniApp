@@ -5,6 +5,7 @@ import { MessageBubble } from './MessageBubble'
 import { TypingIndicator } from './TypingIndicator'
 import { PhotoModal } from './PhotoModal'
 import { GiftModal } from '@/components/GiftModal'
+import { Sidebar } from '@/components/Sidebar'
 import { useSubscription } from '@/hooks/useSubscription'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -37,6 +38,7 @@ export function ChatWindow({
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false)
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false)
   const [isClearAlertOpen, setIsClearAlertOpen] = useState(false)
+  const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false)
   const t = TRANSLATIONS[locale].chat
   const sub = useSubscription()
   const hasSubscription = hasSubscriptionProp ?? sub.active
@@ -66,34 +68,35 @@ export function ChatWindow({
   }
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-surface-dark">
+    <div className="relative flex h-[100dvh] w-full flex-1 flex-col overflow-hidden bg-surface-dark">
       <div className="absolute inset-0 z-0 overflow-hidden">
         <img src={characterAvatar} alt={characterName} className="h-full w-full object-cover blur-[2px] scale-105" />
         <div className="absolute inset-0 bg-black/60" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
       </div>
       <div className="relative z-10 flex h-full flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-black/20 px-4 backdrop-blur-md">
-          <div className="flex items-center gap-3">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-black/30 px-3 sm:px-4 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button type="button" onClick={onBack} className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/20" title={t.back}>←</button>
             <div className="flex items-center gap-3">
               <div className="h-9 w-9 overflow-hidden rounded-full ring-1 ring-white/20 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsAvatarModalOpen(true)}>
                 <img src={characterAvatar} alt={characterName} className="h-full w-full object-cover" />
               </div>
               <div>
-                <h1 className="font-display text-base font-semibold text-white">{characterName}</h1>
+                <h1 className="truncate font-display text-sm sm:text-base font-semibold text-white">{characterName}</h1>
                 <p className="text-xs text-white/50">{t.online}</p>
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
+            <HeaderButton icon="👤" label={locale === 'ru' ? 'Профиль' : 'Profile'} onClick={() => setIsProfileDrawerOpen(true)} />
             {hasSubscription && (
               <HeaderButton icon="🎁" label={t.gift} onClick={() => setIsGiftModalOpen(true)} />
             )}
             <HeaderButton icon="🗑️" label={t.clearHistory} onClick={() => setIsClearAlertOpen(true)} />
           </div>
         </header>
-        <div ref={scrollRef} className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
+        <div ref={scrollRef} className="flex flex-1 flex-col gap-3 sm:gap-4 overflow-y-auto px-3 sm:px-6 py-3.5 sm:py-5">
           {messages.length === 0 && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <div className="mb-4 h-24 w-24 overflow-hidden rounded-full ring-4 ring-white/20 shadow-2xl cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsAvatarModalOpen(true)}>
@@ -109,6 +112,12 @@ export function ChatWindow({
         </div>
       </div>
       {isAvatarModalOpen && <PhotoModal imageUrl={characterAvatar} onClose={() => setIsAvatarModalOpen(false)} />}
+      <Sidebar
+        character={{ id: characterName, name: characterName, avatar: characterAvatar } as never}
+        locale={locale}
+        isOpen={isProfileDrawerOpen}
+        onClose={() => setIsProfileDrawerOpen(false)}
+      />
       {isGiftModalOpen && hasSubscription && (
         <GiftModal onClose={() => setIsGiftModalOpen(false)} onSelectGift={(giftUrl) => onSendGift?.(giftUrl)} locale={locale} />
       )}

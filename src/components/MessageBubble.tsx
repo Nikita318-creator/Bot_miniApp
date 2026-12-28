@@ -146,7 +146,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
   return (
     <>
       <div
-        className={`flex animate-slide-up gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+        className={`flex animate-slide-up gap-2 sm:gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
       >
         {!isUser && (
           <div
@@ -161,7 +161,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
           </div>
         )}
 
-        <div className={`flex max-w-[75%] flex-col ${isUser ? 'items-end' : 'items-start'}`}>
+        <div className={`flex max-w-[88%] sm:max-w-[75%] flex-col ${isUser ? 'items-end' : 'items-start'}`}>
           {!isUser && (
             <span className="mb-1 px-1 text-xs font-medium text-white/40">
               {characterName}
@@ -172,7 +172,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
             onContextMenu={handleContextMenu}
             className={`relative rounded-2xl p-2 text-[15px] leading-relaxed select-text cursor-default ${
               isUser
-                ? 'rounded-br-md bg-gradient-to-br from-bubble-user to-purple-700 text-white shadow-lg shadow-purple-900/30 px-4 py-3'
+                ? 'rounded-br-md bg-gradient-to-br from-bubble-user to-purple-700 text-white shadow-lg shadow-purple-900/30 px-3.5 py-2.5 sm:px-4 sm:py-3'
                 : 'rounded-bl-md bg-bubble-ai text-white/90 ring-1 ring-white/[0.06]'
             }`}
           >
@@ -184,7 +184,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                 <img
                   src={message.imageUrl}
                   alt="Photo response"
-                  className={`max-h-80 w-full object-cover rounded-xl transition-all duration-300 ${
+                  className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl transition-all duration-300 ${
                     !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
                   }`}
                   loading="lazy"
@@ -208,7 +208,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                   playsInline
                   preload="metadata"
                   loop
-                  className={`max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
+                  className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
                     !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
                   }`}
                 />
@@ -280,7 +280,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
               </div>
             ) : (
               message.content.length > 0 && (
-                <p className="whitespace-pre-wrap break-words px-2 py-1">{message.content}</p>
+                <p className="whitespace-pre-wrap break-words px-1.5 py-0.5 sm:px-2 sm:py-1 text-sm sm:text-[15px]">{message.content}</p>
               )
             )}
           </div>

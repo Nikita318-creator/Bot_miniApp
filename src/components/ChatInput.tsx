@@ -71,21 +71,21 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
 
   return (
     <>
-      <div className="border-t border-white/[0.06] bg-surface-raised/60 p-4 backdrop-blur-xl" onClick={() => textareaRef.current?.focus()}>
-        <div className="mb-3 flex flex-wrap gap-2">
+      <div className="border-t border-white/[0.06] bg-surface-raised/70 px-3 py-2.5 sm:p-4 backdrop-blur-xl" onClick={() => textareaRef.current?.focus()}>
+        <div className="mb-2 flex gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap pb-1 sm:pb-0 no-scrollbar">
           {promptSuggestions.map((suggestion) => (
             <button key={suggestion} type="button" onClick={(e) => { e.stopPropagation(); processAndSend(suggestion) }} disabled={disabled}
-              className="rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/70 backdrop-blur-md transition-all hover:bg-white/15 hover:text-white active:scale-95 disabled:opacity-30">
+              className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-md transition-all hover:bg-white/15 hover:text-white active:scale-95 disabled:opacity-30">
               {suggestion}
             </button>
           ))}
         </div>
-        <div className="glass flex items-end gap-3 rounded-2xl p-2">
+        <div className="glass flex items-end gap-2 sm:gap-3 rounded-2xl p-1.5 sm:p-2">
           <textarea ref={textareaRef} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={handleKeyDown}
             placeholder={t.placeholder} rows={1}
-            className="max-h-[120px] min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-white placeholder-white/30 outline-none" />
+            className="max-h-[110px] min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm sm:text-[15px] text-white placeholder-white/30 outline-none" />
           <button type="button" onClick={() => processAndSend(value)} disabled={!value.trim() || disabled}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent-glow to-purple-600 text-white transition-all hover:scale-105 hover:shadow-lg hover:shadow-accent/25 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
+            className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent-glow to-purple-600 text-white transition-all hover:scale-105 hover:shadow-lg hover:shadow-accent/25 disabled:scale-100 disabled:opacity-30 disabled:shadow-none"
             aria-label={t.send}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
               <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
