@@ -162,7 +162,13 @@ class MessageLimitService {
   }
 
   public isAudioMessagePrompt(message: string): boolean {
-    return message.trim().toLowerCase() === 'can you send voice messages'
+    const t = message.trim().toLowerCase().replace(/\s+/g, ' ')
+    return (
+      t === 'can you send voice messages' ||
+      t === 'can you send text messages' ||
+      t === 'можешь отправлять голосовые?' ||
+      t === 'можешь писать текстом?'
+    )
   }
 
   public shouldShowPaywall(message: string): boolean {
