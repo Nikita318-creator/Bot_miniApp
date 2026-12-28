@@ -25,7 +25,13 @@ interface Saved2048State {
 
 const STORAGE_KEY_2048 = 'game_2048_saved_state'
 
-const GAME_RULES = isRu ? `• Управление: стрелки клавиатуры, перетаскивание мышью или свайпы на экране.\n• Объединение: плитки с одинаковым числом сливаются при столкновении.\n• Цель: собрать плитку 2048, чтобы выиграть раунд и открыть следующий этап.\n• Поражение: поле заполнено и допустимых ходов больше нет.` : `• Controls: Arrow keys, mouse drag, or touch swipes.\n• Merging: Matching tiles merge into one when they collide.\n• Goal: Reach 2048 to win the round and unlock the next stage.\n• Loss: The board is full with no valid moves left.`
+const getGameRules = () => (detectInitialLocale() === "ru" ? `• Управление: стрелки клавиатуры, перетаскивание мышью или свайпы на экране.
+• Объединение: плитки с одинаковым числом сливаются при столкновении.
+• Цель: собрать плитку 2048, чтобы выиграть раунд и открыть следующий этап.
+• Поражение: поле заполнено и допустимых ходов больше нет.` : `• Controls: Arrow keys, mouse drag, or touch swipes.
+• Merging: Matching tiles merge into one when they collide.
+• Goal: Reach 2048 to win the round and unlock the next stage.
+• Loss: The board is full with no valid moves left.`)
 
 let tileIdCounter = 0
 

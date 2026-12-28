@@ -15,7 +15,13 @@ interface CardItem {
   isPlaceholder?: boolean
 }
 
-const MEMORY_GAME_RULES = isRu ? `• Открывайте карточки и находите одинаковые пары.\n• Откройте все пары на поле, чтобы победить в раунде.\n• Размер сетки растёт с уровнем: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.\n• Испытание: побеждайте ИИ, чтобы открывать следующие этапы.` : `• Flip cards to find matching pairs.\n• Match all pairs on the board to win the round.\n• Grid grows by level: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.\n• Challenge: Clear the grid to unlock the next stage.`
+const getMemoryGameRules = () => (detectInitialLocale() === "ru" ? `• Открывайте карточки и находите одинаковые пары.
+• Откройте все пары на поле, чтобы победить в раунде.
+• Размер сетки растёт с уровнем: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.
+• Испытание: побеждайте ИИ, чтобы открывать следующие этапы.` : `• Flip cards to find matching pairs.
+• Match all pairs on the board to win the round.
+• Grid grows by level: 3x3 → 3x4 → 4x4 → 5x4 → 6x4.
+• Challenge: Clear the grid to unlock the next stage.`)
 
 export const MemoryCardsGame: React.FC<GameProps> = ({
   onBack }) => {

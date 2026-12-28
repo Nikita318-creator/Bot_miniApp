@@ -19,7 +19,15 @@ const WINNING_COMBOS = [
   [2, 4, 6],
 ]
 
-const TIC_TAC_TOE_RULES = isRu ? `• Игра идёт на поле 3x3. Вы — X, ИИ — O.\n• Ставьте знаки по очереди в пустые клетки.\n• Побеждает тот, кто первым соберёт 3 в ряд (по горизонтали, вертикали или диагонали).\n• Если все 9 клеток заняты — ничья.\n• Испытание: проигравший снимает один элемент одежды.` : `• Played on a 3x3 grid. You are X, AI is O.\n• Take turns placing marks in empty squares.\n• First to align 3 marks horizontally, vertically, or diagonally wins.\n• Full board with no line is a draw.\n• Challenge: The loser removes one item of clothing.`
+const getTicTacToeRules = () => (detectInitialLocale() === "ru" ? `• Игра идёт на поле 3x3. Вы — X, ИИ — O.
+• Ставьте знаки по очереди в пустые клетки.
+• Побеждает тот, кто первым соберёт 3 в ряд (по горизонтали, вертикали или диагонали).
+• Если все 9 клеток заняты — ничья.
+• Испытание: проигравший снимает один элемент одежды.` : `• Played on a 3x3 grid. You are X, AI is O.
+• Take turns placing marks in empty squares.
+• First to align 3 marks horizontally, vertically, or diagonally wins.
+• Full board with no line is a draw.
+• Challenge: The loser removes one item of clothing.`)
 
 export const TicTacToeGame: React.FC<GameProps> = ({
   onBack }) => {

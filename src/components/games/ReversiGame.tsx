@@ -27,7 +27,13 @@ const CELL_WEIGHTS = [
   100, -20,  10,   5,   5,  10, -20, 100,
 ]
 
-const REVERSI_RULES = isRu ? `• Реверси (Отелло): поле 8x8. Вы играете тёмными, ИИ — светлыми.\n• Захват: зажмите фишки соперника между своей новой и старой фишкой по горизонтали, вертикали или диагонали.\n• Пропуск хода: если допустимых ходов нет, ход переходит сопернику.\n• Победа: игра кончается при заполнении поля или отсутствии ходов; побеждает перевес фишек.` : `• Reversi (Othello): 8x8 board. You are Dark, AI is Light.\n• Outflank: Trap opponent discs between your placed disc and another disc of yours in any straight line.\n• Pass: If no legal move exists, the turn passes.\n• Win: Ends when board is full or neither player can move; most discs wins.`
+const getReversiRules = () => (detectInitialLocale() === "ru" ? `• Реверси (Отелло): поле 8x8. Вы играете тёмными, ИИ — светлыми.
+• Захват: зажмите фишки соперника между своей новой и старой фишкой по горизонтали, вертикали или диагонали.
+• Пропуск хода: если допустимых ходов нет, ход переходит сопернику.
+• Победа: игра кончается при заполнении поля или отсутствии ходов; побеждает перевес фишек.` : `• Reversi (Othello): 8x8 board. You are Dark, AI is Light.
+• Outflank: Trap opponent discs between your placed disc and another disc of yours in any straight line.
+• Pass: If no legal move exists, the turn passes.
+• Win: Ends when board is full or neither player can move; most discs wins.`)
 
 const LOCAL_STORAGE_KEY = 'reversi_board_state'
 

@@ -36,7 +36,21 @@ interface SavedCheckersState {
 
 const CHECKERS_STORAGE_KEY = 'checkers_saved_game_state'
 
-const CHECKERS_RULES = isRu ? `• Доска 8x8: вы играете красными (снизу), ИИ — тёмными (сверху).\n• Ход: обычные шашки идут по диагонали вперёд на 1 клетку.\n• Взятие: перепрыгните шашку соперника на свободную клетку.\n• Обязательное взятие: если можно сбить — бить обязательно.\n• Дамка: дойдя до края, шашка становится дамкой (👑) и ходит/бьёт в обе стороны.\n• Победа: сбить все шашки соперника или запереть их.\n• Ничья: 40 ходов без взятий.\n• Испытание: проигравший раунд снимает один элемент одежды.` : `• Board & Pieces: 8x8 grid. You are Red (bottom), AI is Dark (top).\n• Movement: Regular pieces move diagonally forward by 1 square.\n• Capturing: Jump over an adjacent opponent piece into an empty square.\n• Mandatory Capture: If a capture is available, you MUST take it.\n• Kings: Reaching the far edge crowns a King (👑) with backward moves & jumps.\n• Win/Block: Capture all opponent pieces or block all legal moves.\n• Draw: 40 consecutive moves without captures.\n• Challenge: The loser removes one item of clothing.`
+const getCheckersRules = () => (detectInitialLocale() === "ru" ? `• Доска 8x8: вы играете красными (снизу), ИИ — тёмными (сверху).
+• Ход: обычные шашки идут по диагонали вперёд на 1 клетку.
+• Взятие: перепрыгните шашку соперника на свободную клетку.
+• Обязательное взятие: если можно сбить — бить обязательно.
+• Дамка: дойдя до края, шашка становится дамкой (👑) и ходит/бьёт в обе стороны.
+• Победа: сбить все шашки соперника или запереть их.
+• Ничья: 40 ходов без взятий.
+• Испытание: проигравший раунд снимает один элемент одежды.` : `• Board & Pieces: 8x8 grid. You are Red (bottom), AI is Dark (top).
+• Movement: Regular pieces move diagonally forward by 1 square.
+• Capturing: Jump over an adjacent opponent piece into an empty square.
+• Mandatory Capture: If a capture is available, you MUST take it.
+• Kings: Reaching the far edge crowns a King (👑) with backward moves & jumps.
+• Win/Block: Capture all opponent pieces or block all legal moves.
+• Draw: 40 consecutive moves without captures.
+• Challenge: The loser removes one item of clothing.`)
 
 export const CheckersGame: React.FC<GameProps> = ({
   onBack }) => {
