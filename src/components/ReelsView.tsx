@@ -122,10 +122,14 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const tgPlatform = (window as any)?.Telegram?.WebApp?.platform as string | undefined
+  const isMobileTg = tgPlatform === 'ios' || tgPlatform === 'android' || tgPlatform === 'android_x'
+  const isMobileUA =
+    typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  const isTgDesktop = tgPlatform ? !isMobileTg : !isMobileUA
+
   const lastErrorSkipRef = useRef<{ time: number; index: number }>({ time: 0, index: -1 })
   const isAutoScrollingRef = useRef(false)
-  const isTgDesktop =
-    typeof navigator !== 'undefined' && /Electron|TelegramDesktop/i.test(navigator.userAgent)
   const scrollLockUntilRef = useRef(0)
   const lastAppendTimeRef = useRef(0)
   const lastAppendHeightRef = useRef(0)
