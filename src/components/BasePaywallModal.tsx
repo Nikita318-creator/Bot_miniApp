@@ -1,5 +1,6 @@
 import { assetUrl } from "../utils/assetUrl";
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { subscriptionService } from '@/services/subscriptionService'
 import { useSubscription } from '@/hooks/useSubscription'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
@@ -26,7 +27,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
   const t = TRANSLATIONS[locale].basePaywall
   const { priceStars, refresh } = useSubscription()
 
-  if (!isOpen) return null
+  if (!isOpen || typeof document === 'undefined') return null
 
   const runAction = async (fn: () => Promise<boolean>, onOk?: () => void) => {
     setIsLoading(true)
@@ -42,8 +43,8 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-6 animate-fade-in">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-6 animate-fade-in">
       <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-b from-[#2C2C2E] via-[#1A1A1A] to-[#000000] border border-white/10 shadow-2xl text-white">
         <button
           onClick={onClose}
@@ -96,7 +97,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
-

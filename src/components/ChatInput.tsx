@@ -14,6 +14,7 @@ interface ChatInputProps {
 export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, locale = 'en' }: ChatInputProps) {
   const [value, setValue] = useState('')
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
+  const [paywallOnSuccess, setPaywallOnSuccess] = useState<(() => void) | undefined>(undefined)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const t = TRANSLATIONS[locale].chat
 
@@ -40,7 +41,11 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
   }, [value])
 
   useEffect(() => {
-    const handleOpenPaywall = () => setIsPaywallOpen(true)
+    const handleOpenPaywall = (event: Event) => {
+      const customEvent = event as CustomEvent<{ onSuccessPurchase?: () => void }>
+      setPaywallOnSuccess(() => customEvent.detail?.onSuccessPurchase)
+      setIsPaywallOpen(true)
+    }
     window.addEventListener('open-paywall', handleOpenPaywall)
     return () => window.removeEventListener('open-paywall', handleOpenPaywall)
   }, [])
@@ -89,7 +94,7 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
         </div>
         <p className="mt-2 text-center text-[11px] text-white/20">{t.hint}</p>
       </div>
-      <BasePaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} locale={locale} />
+      <BasePaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} onSuccessPurchase={paywallOnSuccess} locale={locale} />
     </>
   )
 }

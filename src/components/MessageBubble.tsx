@@ -8,7 +8,6 @@ import { PhotoModal } from './PhotoModal'
 import { ttsService } from '@/services/ttsService'
 import { subscriptionService } from '@/services/subscriptionService'
 import { useSubscription } from '@/hooks/useSubscription'
-import { BasePaywallModal } from './BasePaywallModal'
 
 interface MessageBubbleProps {
   message: Message
@@ -28,7 +27,6 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
   const isUser = message.role === 'user'
   const [isPhotoOpen, setIsPhotoOpen] = useState(false)
   const [isVideoOpen, setIsVideoOpen] = useState(false)
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [localAudioUrl, setLocalAudioUrl] = useState<string | undefined>(message.audioUrl)
@@ -117,9 +115,21 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
     }
   }
 
+  const openGlobalPaywall = () => {
+    window.dispatchEvent(
+      new CustomEvent('open-paywall', {
+        detail: {
+          onSuccessPurchase: () => {
+            subscriptionService.checkSubscriptionStatus(true)
+          },
+        },
+      })
+    )
+  }
+
   const handlePhotoClick = () => {
     if (!hasSub) {
-      setIsPaywallOpen(true)
+      openGlobalPaywall()
     } else {
       setIsPhotoOpen(true)
     }
@@ -127,7 +137,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
 
   const handleVideoClick = () => {
     if (!hasSub) {
-      setIsPaywallOpen(true)
+      openGlobalPaywall()
     } else {
       setIsVideoOpen(true)
     }
@@ -344,16 +354,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
           </div>
         </div>
       )}
-
-      <BasePaywallModal
-        isOpen={isPaywallOpen}
-        onClose={() => setIsPaywallOpen(false)}
-        onSuccessPurchase={() => {
-          subscriptionService.checkSubscriptionStatus(true)
-        }}
-        locale={locale}
-      />
-    </>
+</>
   )
 }
 
