@@ -122,6 +122,8 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const scrollLockUntilRef = useRef(0)
+  const lastAppendTimeRef = useRef(0)
   const lastAppendHeightRef = useRef(0)
   const sourcePoolRef = useRef<ReelItem[] | string[]>(feedPool)
 
@@ -190,6 +192,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     const newIndex = Math.round(containerRef.current.scrollTop / height)
 
     if (!hasSubscription && newIndex >= MAX_FREE_REELS) {
+      scrollLockUntilRef.current = Date.now() + 650
       containerRef.current.scrollTo({
         top: (MAX_FREE_REELS - 1) * height,
         behavior: 'smooth',
@@ -248,6 +251,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         targetIndex = Math.max(activeIndex - 1, 0)
       }
 
+      scrollLockUntilRef.current = Date.now() + 650
       containerRef.current.scrollTo({
         top: targetIndex * height,
         behavior: 'smooth',
