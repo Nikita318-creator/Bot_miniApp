@@ -126,7 +126,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const isMobileTg = tgPlatform === 'ios' || tgPlatform === 'android' || tgPlatform === 'android_x'
   const isMobileUA =
     typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-  const isTgDesktop = tgPlatform ? !isMobileTg : !isMobileUA
 
   const lastErrorSkipRef = useRef<{ time: number; index: number }>({ time: 0, index: -1 })
   const isAutoScrollingRef = useRef(false)
@@ -213,7 +212,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     }
 
     const sh = containerRef.current.scrollHeight
-    if (!isAutoScrollingRef.current && newIndex >= items.length - 3 && sh !== lastAppendHeightRef.current) {
+    if (newIndex >= items.length - 3 && sh !== lastAppendHeightRef.current) {
       lastAppendHeightRef.current = sh
       appendMoreItems()
     }
@@ -301,18 +300,16 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         }
         const height = containerRef.current.clientHeight
         isAutoScrollingRef.current = true
-        if (!isTgDesktop) {
-          containerRef.current.scrollTo({
-            top: nextIndex * height,
-            behavior: 'smooth',
-          })
-        }
+        containerRef.current.scrollTo({
+          top: nextIndex * height,
+          behavior: 'smooth',
+        })
         window.setTimeout(() => {
           isAutoScrollingRef.current = false
         }, 500)
       }
     },
-    [appendMoreItems, hasSubscription, isTgDesktop]
+    [appendMoreItems, hasSubscription]
   )
 
   const toggleLike = useCallback(
@@ -358,7 +355,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
         style={{ overflowAnchor: "none" }}
-        className={`h-full w-full ${isTgDesktop ? '' : 'snap-y snap-mandatory'} overflow-y-auto overscroll-none bg-black relative select-none ${
+        className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none bg-black relative select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
