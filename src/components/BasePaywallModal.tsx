@@ -13,7 +13,6 @@ interface BasePaywallModalProps {
   locale?: Locale
 }
 
-const PRIVACY_AND_TERMS_URL = 'https://sites.google.com/view/aicgprivacy/'
 const BENEFIT_ICONS = ['❤️', '🔥', '😍', '💕', '💖']
 
 export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
@@ -94,22 +93,10 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
                   ? `⭐ Оплатить ${priceStars} Stars (30 дней)`
                   : `⭐ Pay ${priceStars} Stars (30 days)`}
             </button>
-            <div className="flex justify-center gap-6 text-xs text-white/40 pt-1">
-              <button onClick={() => runAction(() => subscriptionService.restorePurchases(), onSuccessPurchase)} className="hover:text-white/70">
-                {t.restore}
-              </button>
-              <span>•</span>
-              <a href={PRIVACY_AND_TERMS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white/70">
-                {t.terms}
-              </a>
-              <span>•</span>
-              <a href={PRIVACY_AND_TERMS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white/70">
-                {t.privacy}
-              </a>
-            </div>
           </div>
         </div>
       </div>
     </div>
   )
 }
+
