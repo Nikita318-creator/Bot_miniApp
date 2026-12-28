@@ -45,17 +45,26 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
   }, [])
 
   const applyTransform = useCallback(
-    (nextScale: number, nextPos: { x: number; y: number }) => {
+    (nextScale: number, nextPos: { x: number; y: number }, shouldClamp = true) => {
       const clampedScale = Math.min(Math.max(MIN_SCALE, nextScale), MAX_SCALE)
-      const clampedPos = clampPosition(nextPos.x, nextPos.y, clampedScale)
+      const finalPos = shouldClamp ? clampPosition(nextPos.x, nextPos.y, clampedScale) : nextPos
 
       scaleRef.current = clampedScale
-      posRef.current = clampedPos
+      posRef.current = finalPos
       setScale(clampedScale)
-      setPosition(clampedPos)
+      setPosition(finalPos)
     },
     [clampPosition]
   )
+
+  useEffect(() => {
+    scaleRef.current = 1
+    posRef.current = { x: 0, y: 0 }
+    pinchStartDistRef.current = null
+    setScale(1)
+    setPosition({ x: 0, y: 0 })
+    setIsInteracting(false)
+  }, [imageUrl])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +74,6 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  // Wheel / trackpad pinch (non-passive listener чтобы preventDefault реально работал)
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -74,7 +82,7 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
       e.preventDefault()
       const factor = e.ctrlKey ? -0.01 : -0.004
       const nextScale = scaleRef.current + e.deltaY * factor
-      applyTransform(nextScale, posRef.current)
+      applyTransform(nextScale, posRef.current, true)
     }
 
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -91,6 +99,7 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
     if (e.touches.length === 2) {
       pinchStartDistRef.current = getTouchDistance(e.touches)
       pinchStartScaleRef.current = scaleRef.current
+      dragStartRef.current = { ...posRef.current }
       setIsInteracting(true)
       return
     }
@@ -98,9 +107,8 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
     if (e.touches.length === 1) {
       const now = Date.now()
       if (now - lastTapRef.current < 280) {
-        // Double-tap: 1x <-> 2.5x
         const targetScale = scaleRef.current > 1.05 ? 1 : 2.5
-        applyTransform(targetScale, { x: 0, y: 0 })
+        applyTransform(targetScale, { x: 0, y: 0 }, true)
         lastTapRef.current = 0
         return
       }
@@ -121,16 +129,20 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
       e.preventDefault()
       const dist = getTouchDistance(e.touches)
       const nextScale = pinchStartScaleRef.current * (dist / pinchStartDistRef.current)
-      applyTransform(nextScale, posRef.current)
+      applyTransform(nextScale, posRef.current, false)
       return
     }
 
     if (e.touches.length === 1 && isInteracting && scaleRef.current > 1) {
       e.preventDefault()
-      applyTransform(scaleRef.current, {
-        x: e.touches[0].clientX - dragStartRef.current.x,
-        y: e.touches[0].clientY - dragStartRef.current.y,
-      })
+      applyTransform(
+        scaleRef.current,
+        {
+          x: e.touches[0].clientX - dragStartRef.current.x,
+          y: e.touches[0].clientY - dragStartRef.current.y,
+        },
+        false
+      )
     }
   }
 
@@ -140,10 +152,14 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
     }
     if (e.touches.length === 0) {
       setIsInteracting(false)
+      if (scaleRef.current <= 1.01) {
+        applyTransform(1, { x: 0, y: 0 }, true)
+      } else {
+        applyTransform(scaleRef.current, posRef.current, true)
+      }
     }
   }
 
-  // Desktop mouse drag
   const handleMouseDown = (e: React.MouseEvent) => {
     if (scaleRef.current <= 1) return
     setIsInteracting(true)
@@ -155,13 +171,25 @@ export function PhotoModal({ imageUrl, onClose }: PhotoModalProps) {
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isInteracting || scaleRef.current <= 1) return
-    applyTransform(scaleRef.current, {
-      x: e.clientX - dragStartRef.current.x,
-      y: e.clientY - dragStartRef.current.y,
-    })
+    applyTransform(
+      scaleRef.current,
+      {
+        x: e.clientX - dragStartRef.current.x,
+        y: e.clientY - dragStartRef.current.y,
+      },
+      false
+    )
   }
 
-  const handleMouseUp = () => setIsInteracting(false)
+  const handleMouseUp = () => {
+    if (!isInteracting) return
+    setIsInteracting(false)
+    if (scaleRef.current <= 1.01) {
+      applyTransform(1, { x: 0, y: 0 }, true)
+    } else {
+      applyTransform(scaleRef.current, posRef.current, true)
+    }
+  }
 
   return (
     <div
