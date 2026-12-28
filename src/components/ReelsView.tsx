@@ -126,6 +126,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const sourcePoolRef = useRef<ReelItem[] | string[]>(feedPool)
 
   const isDraggingRef = useRef(false)
+  const isTgDesktop = typeof navigator !== 'undefined' && /Electron|Telegram/i.test(navigator.userAgent)
   const hasDraggedRef = useRef(false)
   const startYRef = useRef(0)
   const [isDragging, setIsDragging] = useState(false)
@@ -179,6 +180,12 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const handleScroll = () => {
     if (!containerRef.current) return
     const height = containerRef.current.clientHeight
+    console.debug("[ReelsView scroll]", {
+      scrollTop: containerRef.current.scrollTop,
+      height,
+      scrollHeight: containerRef.current.scrollHeight,
+      items: items.length,
+    })
     if (height === 0) return
     const newIndex = Math.round(containerRef.current.scrollTop / height)
 
@@ -332,7 +339,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
         style={{ overflowAnchor: "none" }}
-        className={`h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none bg-black relative select-none ${
+        className={`h-full w-full ${isTgDesktop ? '' : 'snap-y snap-mandatory'} overflow-y-auto overscroll-none bg-black relative select-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
