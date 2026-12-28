@@ -1,5 +1,5 @@
 import { assetUrl } from "../utils/assetUrl";
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { subscriptionService } from '@/services/subscriptionService'
 import { useSubscription } from '@/hooks/useSubscription'
@@ -26,6 +26,13 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
   const [isLoading, setIsLoading] = useState(false)
   const t = TRANSLATIONS[locale].basePaywall
   const { priceStars, refresh } = useSubscription()
+
+  useEffect(() => {
+    if (!isOpen) return
+    const active = document.activeElement as HTMLElement | null
+    active?.blur?.()
+    ;(window as unknown as { Telegram?: { WebApp?: { hideKeyboard?: () => void } } }).Telegram?.WebApp?.hideKeyboard?.()
+  }, [isOpen])
 
   if (!isOpen || typeof document === 'undefined') return null
 

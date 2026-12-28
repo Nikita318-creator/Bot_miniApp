@@ -62,6 +62,14 @@ export function ChatWindow({
     return () => { cancelAnimationFrame(rafId); el.removeEventListener('load', handleImageLoad, true); resizeObserver.disconnect() }
   }, [messages, isTyping])
 
+  const handleScrollHideKeyboard = () => {
+    const active = document.activeElement as HTMLElement | null
+    if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) {
+      active.blur()
+    }
+    ;(window as unknown as { Telegram?: { WebApp?: { hideKeyboard?: () => void } } }).Telegram?.WebApp?.hideKeyboard?.()
+  }
+
   const handleConfirmClear = async () => {
     setIsClearAlertOpen(false)
     if (onClearHistory) await onClearHistory()
