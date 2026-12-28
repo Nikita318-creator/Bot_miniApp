@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { getOnboardingSteps } from './onboardingData'
 import { CreatedGf } from './CreateGfView'
 import { subscriptionService } from '@/services/subscriptionService'
+import { useSubscription } from '@/hooks/useSubscription'
 import { BasePaywallModal } from './BasePaywallModal'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -14,6 +15,7 @@ interface CreateGfModalProps {
 }
 
 export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: CreateGfModalProps) {
+  const { active: hasSubscription } = useSubscription()
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [customName, setCustomName] = useState('')
@@ -78,7 +80,7 @@ export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: Crea
   const handleNext = () => {
     if (isNextDisabled) return
     if (isLastStep) {
-      if (!subscriptionService.hasSubscription) setIsPaywallOpen(true)
+      if (!hasSubscription) setIsPaywallOpen(true)
       else completeCreation()
     } else {
       setCurrentStepIndex((prev) => prev + 1)
@@ -140,7 +142,15 @@ export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: Crea
           </div>
         </div>
       </div>
-      <BasePaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} onSuccessPurchase={() => completeCreation()} locale={locale} />
+      <BasePaywallModal
+        isOpen={isPaywallOpen}
+        onClose={() => setIsPaywallOpen(false)}
+        onSuccessPurchase={async () => {
+          const active = await subscriptionService.checkSubscriptionStatus(true)
+          if (active) completeCreation()
+        }}
+        locale={locale}
+      />
     </>
   )
 }

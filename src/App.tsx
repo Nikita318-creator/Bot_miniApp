@@ -1,3 +1,4 @@
+
 import { assetUrl } from "./utils/assetUrl";
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect, useCallback } from 'react'
@@ -13,6 +14,7 @@ import { useChat } from '@/hooks/useChat'
 import { useSubscription } from '@/hooks/useSubscription'
 import { ttsService } from '@/services/ttsService'
 import { subscriptionService } from '@/services/subscriptionService'
+import { coinService } from '@/services/coinService'
 import { feedPool, friendsPool } from '@/components/feedVM'
 import type { CharacterRecord, MessageRecord, Character } from '@/types/chat'
 import { detectInitialLocale, saveLocale, type Locale } from '@/i18n/locale'
@@ -55,10 +57,12 @@ export function App() {
     window.Telegram?.WebApp?.ready?.()
     window.Telegram?.WebApp?.expand?.()
     subscriptionService.checkSubscriptionStatus()
+    coinService.fetchBalance()
 
     const handleResume = () => {
       if (document.visibilityState === 'visible') {
         subscriptionService.checkSubscriptionStatus(true)
+        coinService.fetchBalance(true)
       }
     }
 

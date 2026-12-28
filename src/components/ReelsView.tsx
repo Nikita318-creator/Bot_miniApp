@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { extractVideoId, feedPool } from './feedVM'
 import { subscriptionService } from '@/services/subscriptionService'
+import { useSubscription } from '@/hooks/useSubscription'
 import { BasePaywallModal } from './BasePaywallModal'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -88,7 +89,7 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
 
   const raw = pool[Math.floor(Math.random() * pool.length)]
   const url = typeof raw === 'string' ? raw : raw.url
-  
+
   let authorName = typeof raw === 'string' ? randomNick : raw.authorName
   if (!authorName || authorName.toLowerCase().includes('friend')) {
     authorName = randomNick
@@ -107,18 +108,19 @@ function getRandomReel(pool: ReelItem[] | string[], indexOffset: number): ReelIt
 
 export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], locale = 'en' }) => {
   const tr = TRANSLATIONS[locale].reels
+  const { active: hasSubscription } = useSubscription()
   const [items, setItems] = useState<ReelItem[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({})
   const [likesCountMap, setLikesCountMap] = useState<Record<string, number>>({})
-  
+
   const [isMuted, setIsMuted] = useState(true)
   const [isApiReady, setIsApiReady] = useState(false)
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const sourcePoolRef = useRef<ReelItem[] | string[]>(feedPool)
-  
+
   const isDraggingRef = useRef(false)
   const hasDraggedRef = useRef(false)
   const startYRef = useRef(0)
@@ -175,10 +177,8 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     const height = containerRef.current.clientHeight
     if (height === 0) return
     const newIndex = Math.round(containerRef.current.scrollTop / height)
-    
-    // Проверка наличия подписки при попытке уйти ниже бесплатного лимита
-    if (!subscriptionService.hasSubscription && newIndex >= MAX_FREE_REELS) {
-      // Откатываем скролл обратно на 3-й элемент
+
+    if (!hasSubscription && newIndex >= MAX_FREE_REELS) {
       containerRef.current.scrollTo({
         top: (MAX_FREE_REELS - 1) * height,
         behavior: 'smooth',
@@ -196,7 +196,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     }
   }
 
-  // --- МЫШИНЫЙ DRAG / SWIPE С ФИЛЬТРАЦИЕЙ КЛИКА И ПЕЙВОЛОМ ---
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return
     isDraggingRef.current = true
@@ -227,8 +226,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
     if (Math.abs(deltaY) > SWIPE_THRESHOLD) {
       let targetIndex = activeIndex
       if (deltaY > 0) {
-        // Свайп вниз (к следующим видосам)
-        if (!subscriptionService.hasSubscription && activeIndex >= MAX_FREE_REELS - 1) {
+        if (!hasSubscription && activeIndex >= MAX_FREE_REELS - 1) {
           setIsPaywallOpen(true)
           return
         }
@@ -256,7 +254,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
 
       if (containerRef.current) {
         const nextIndex = failedIndex + 1
-        if (!subscriptionService.hasSubscription && nextIndex >= MAX_FREE_REELS) {
+        if (!hasSubscription && nextIndex >= MAX_FREE_REELS) {
           setIsPaywallOpen(true)
           return
         }
@@ -267,7 +265,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         })
       }
     },
-    [appendMoreItems]
+    [appendMoreItems, hasSubscription]
   )
 
   const toggleLike = useCallback((reel: ReelItem) => {
@@ -332,10 +330,12 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
         ))}
       </div>
 
-      {/* Единый Paywall при ограничении просмотра */}
       <BasePaywallModal
         isOpen={isPaywallOpen}
         onClose={() => setIsPaywallOpen(false)}
+        onSuccessPurchase={() => {
+          subscriptionService.checkSubscriptionStatus(true)
+        }}
         title={tr.unlockTitle}
         locale={locale}
       />
@@ -378,7 +378,7 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
   const [isIframeLoaded, setIsIframeLoaded] = useState(false)
   const [showScrollHint, setShowScrollHint] = useState(true)
   const [isPlaying, setIsPlaying] = useState(true)
-  
+
   const playerContainerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<any>(null)
   const isMutedRef = useRef(isMuted)
@@ -513,7 +513,6 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
   return (
     <div className="relative h-full w-full snap-start snap-always overflow-hidden bg-black flex items-center justify-center">
       <div className="relative h-full aspect-[9/16] max-w-full bg-gray-950 overflow-hidden flex items-center justify-center shadow-2xl">
-        
         {previewUrl && (
           <img
             src={previewUrl}
@@ -536,17 +535,14 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
           </div>
         )}
 
-        {/* Прозрачное одеяло для Play/Pause */}
         <div onClick={handleTogglePlay} className="absolute inset-0 cursor-pointer z-10" />
 
-        {/* Иконка паузы по центру */}
         {!isPlaying && (
           <div className="absolute z-20 pointer-events-none rounded-full bg-black/50 p-5 backdrop-blur-md transition-all animate-in fade-in zoom-in-75">
             <PlayIcon className="h-10 w-10 text-white fill-white translate-x-0.5" />
           </div>
         )}
 
-        {/* Аватарка прижата К СТЕНКАМ */}
         <div className="absolute top-0 left-0 z-20 flex flex-col items-start pointer-events-none">
           {reel.authorAvatar ? (
             <img
@@ -564,7 +560,6 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
           </span>
         </div>
 
-        {/* Кнопка звука */}
         <button
           onClick={handleToggleMuteClick}
           className="absolute top-4 right-4 z-20 rounded-full bg-black/40 p-3 text-white backdrop-blur-md hover:bg-black/60 transition-colors active:scale-95 border border-white/10"
@@ -572,7 +567,6 @@ const ReelCard: React.FC<ReelCardProps> = memo(({
           {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
         </button>
 
-        {/* Кнопка Лайка */}
         <div className="absolute bottom-6 right-4 z-20 flex flex-col items-center gap-1">
           <button
             onClick={handleToggleLikeClick}

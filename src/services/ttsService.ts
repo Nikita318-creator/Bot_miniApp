@@ -24,7 +24,6 @@ export function getVoiceConfig(lang: string = 'en-US'): VoiceConfig {
 
 class TTSService {
   private currentAudio: HTMLAudioElement | null = null
-  private currentAudioUrl: string | null = null
   private activeMessageId: string | null = null
   private listeners: Set<() => void> = new Set()
   private cache = new Map<string, string>()
@@ -101,7 +100,6 @@ class TTSService {
 
     const audio = new Audio(audioUrl)
     this.currentAudio = audio
-    this.currentAudioUrl = audioUrl
     this.activeMessageId = messageId
 
     audio.onplay = () => this.notify()

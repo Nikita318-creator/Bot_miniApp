@@ -1,6 +1,7 @@
 import { assetUrl } from "../utils/assetUrl";
 import React, { useState } from 'react'
 import { subscriptionService } from '@/services/subscriptionService'
+import { useSubscription } from '@/hooks/useSubscription'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
 interface BasePaywallModalProps {
@@ -24,7 +25,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false)
   const t = TRANSLATIONS[locale].basePaywall
-  const priceStars = subscriptionService.monthlyPriceStars
+  const { priceStars, refresh } = useSubscription()
 
   if (!isOpen) return null
 
@@ -33,6 +34,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
     try {
       const ok = await fn()
       if (ok) {
+        await refresh(true)
         onOk?.()
         onClose()
       }
@@ -93,7 +95,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
                   : `⭐ Pay ${priceStars} Stars (30 days)`}
             </button>
             <div className="flex justify-center gap-6 text-xs text-white/40 pt-1">
-              <button onClick={() => runAction(() => subscriptionService.restorePurchases())} className="hover:text-white/70">
+              <button onClick={() => runAction(() => subscriptionService.restorePurchases(), onSuccessPurchase)} className="hover:text-white/70">
                 {t.restore}
               </button>
               <span>•</span>
