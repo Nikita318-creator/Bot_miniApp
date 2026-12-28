@@ -1,4 +1,3 @@
-
 import { assetUrl } from "./utils/assetUrl";
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect, useCallback } from 'react'
@@ -10,6 +9,7 @@ import { TabBar, TabType } from '@/components/TabBar'
 import { CreateGfView } from '@/components/CreateGfView'
 import { ReelsView, ReelItem } from '@/components/ReelsView'
 import { GamesView } from '@/components/GamesView'
+import { InitDataDebugBadge } from '@/components/InitDataDebugBadge'
 import { useChat } from '@/hooks/useChat'
 import { useSubscription } from '@/hooks/useSubscription'
 import { ttsService } from '@/services/ttsService'
@@ -219,6 +219,8 @@ export function App() {
       {!selectedCharId && (
         <TabBar activeTab={activeTab} onTabChange={setActiveTab} locale={locale} />
       )}
+
+      <InitDataDebugBadge />
     </div>
   )
 }
