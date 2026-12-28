@@ -13,7 +13,7 @@ const DEFAULT_CHARACTERS: CharacterRecordLocal[] = [
   { id: 'yuki', name: 'Yuki', avatar: assetUrl('/avatars/2.jpg'), mood: 'Thinking about you...' },
   { id: 'hana', name: 'Hana', avatar: assetUrl('/avatars/3.jpg'), mood: 'Wants to talk...' },
   { id: 'rin', name: 'Rin', avatar: assetUrl('/avatars/4.jpg'), mood: 'Busy reading...' },
-  { id: 'asuka', name: 'Asuka', avatar: assetUrl('/avatars/5.jpg'), mood: 'Gaming right now...' },
+  { id: 'asuka', name: 'Mia', avatar: assetUrl('/avatars/5.jpg'), mood: 'Gaming right now...' },
   { id: 'miku', name: 'Miku', avatar: assetUrl('/avatars/6.jpg'), mood: 'Listening to music...' },
   { id: 'rei', name: 'Rei', avatar: assetUrl('/avatars/7.jpg'), mood: 'Stargazing...' },
   { id: 'hinata', name: 'Hinata', avatar: assetUrl('/avatars/8.jpg'), mood: 'Cooking dinner...' },
