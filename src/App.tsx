@@ -5,7 +5,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { ChatList } from '@/components/ChatList'
 import { ChatWindow } from '@/components/ChatWindow'
 import { ChatInput } from '@/components/ChatInput'
-import { Sidebar } from '@/components/Sidebar'
 import { TabBar, TabType } from '@/components/TabBar'
 import { CreateGfView } from '@/components/CreateGfView'
 import { ReelsView, ReelItem } from '@/components/ReelsView'
@@ -133,7 +132,6 @@ export function App() {
       <div className="relative flex flex-1 overflow-hidden">
         {selectedCharId ? (
           <>
-            {activeCharacter && <Sidebar character={activeCharacter} locale={locale} />}
             <main className="relative flex flex-1 flex-col">
               <ChatWindow
                 messages={messages}
