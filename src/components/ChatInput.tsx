@@ -91,7 +91,6 @@ export function ChatInput({ onSend, disabled, isAudioMode = false, avatar, local
             </svg>
           </button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-white/20">{t.hint}</p>
       </div>
       <BasePaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} onSuccessPurchase={paywallOnSuccess} locale={locale} />
     </>

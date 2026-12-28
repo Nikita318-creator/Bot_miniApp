@@ -89,6 +89,7 @@ class MessageLimitService {
     }
 
     const { status, data } = await this.postJson<QuotaResponse>('/api/messages/consume')
+    console.log('[consumeOnServer]', { status, data })
     if (data && typeof data.limit === 'number') this.cachedLimit = data.limit
     if (data && typeof data.used === 'number') this.cachedUsed = data.used
     if (data && typeof data.remaining === 'number') this.cachedRemaining = data.remaining
