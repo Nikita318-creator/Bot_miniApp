@@ -27,6 +27,7 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
   const isUser = message.role === 'user'
   const [isPhotoOpen, setIsPhotoOpen] = useState(false)
   const [isVideoOpen, setIsVideoOpen] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [localAudioUrl, setLocalAudioUrl] = useState<string | undefined>(message.audioUrl)
@@ -203,15 +204,29 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
                 className="relative mb-2 overflow-hidden rounded-xl cursor-pointer group"
                 onClick={handleVideoClick}
               >
-                <video
-                  src={message.videoUrl}
-                  playsInline
-                  preload="metadata"
-                  loop
-                  className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
-                    !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
-                  }`}
-                />
+                {videoError ? (
+                  <img
+                    src={characterAvatar}
+                    alt="Video preview"
+                    className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl transition-all duration-300 ${
+                      !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
+                    }`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <video
+                    src={message.videoUrl}
+                    poster={characterAvatar}
+                    playsInline
+                    muted
+                    preload="metadata"
+                    loop
+                    onError={() => setVideoError(true)}
+                    className={`max-h-64 sm:max-h-80 w-full object-cover rounded-xl pointer-events-none transition-all duration-300 ${
+                      !hasSub ? 'blur-sm scale-[1.02] select-none' : ''
+                    }`}
+                  />
+                )}
                 {!hasSub ? (
                   <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center text-white gap-1 p-2 text-center">
                     <span className="text-2xl drop-shadow">🔒</span>
