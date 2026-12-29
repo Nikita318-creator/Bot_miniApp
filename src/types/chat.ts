@@ -9,6 +9,7 @@ export interface Message {
   isAudio?: boolean
   audioUrl?: string
   isAudioLoading?: boolean
+  lang?: 'ru' | 'en'
 }
 
 export interface Character {
@@ -29,6 +30,7 @@ export interface MessageRecord {
   videoUrl?: string
   isAudio?: number | boolean
   audioUrl?: string
+  lang?: 'ru' | 'en'
 }
 
 export interface CharacterRecord {

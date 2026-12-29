@@ -51,7 +51,7 @@ export function App() {
     sendImageMessage,
     deleteMessage,
     clearHistory,
-  } = useChat(selectedCharId, activeCharRecord?.avatar)
+  } = useChat(selectedCharId, activeCharRecord?.avatar, locale)
 
   useEffect(() => {
     window.Telegram?.WebApp?.ready?.()

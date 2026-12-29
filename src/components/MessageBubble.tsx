@@ -101,8 +101,8 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
 
     try {
       setIsLoading(true)
-      const isRussian = /[а-яё]/i.test(message.content)
-      const lang = isRussian ? 'ru-RU' : 'en-US'
+      const msgLocale = message.lang ?? locale
+      const lang = msgLocale === 'ru' ? 'ru-RU' : 'en-US'
 
       const newUrl = await ttsService.synthesizeSpeech(message.content, lang)
       setLocalAudioUrl(newUrl)
