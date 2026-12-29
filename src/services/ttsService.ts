@@ -19,7 +19,7 @@ class TTSService {
       this.listeners.delete(listener)
     }
   }
-
+ 
   private notify() {
     this.listeners.forEach((listener) => listener())
   }
