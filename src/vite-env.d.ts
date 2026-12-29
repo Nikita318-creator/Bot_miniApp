@@ -3,7 +3,6 @@
 import type { FetchAIParams, FetchAIResult } from '@/services/ai/types'
 
 export interface MessageRecordLocal {
-  lang?: string
   id: string
   role: 'user' | 'assistant'
   content: string

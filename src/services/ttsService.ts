@@ -7,6 +7,21 @@ export interface VoiceConfig {
   pitch?: number
 }
 
+export function getVoiceConfig(lang: string = 'en-US'): VoiceConfig {
+  if (lang.startsWith('ru')) {
+    return {
+      langTag: 'ru-RU',
+      voiceName: 'ru-RU-Wavenet-A',
+      pitch: 2.2,
+    }
+  }
+  return {
+    langTag: 'en-US',
+    voiceName: 'en-US-Journey-F',
+    pitch: 1.0,
+  }
+}
+
 class TTSService {
   private currentAudio: HTMLAudioElement | null = null
   private activeMessageId: string | null = null

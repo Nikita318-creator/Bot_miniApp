@@ -14,7 +14,7 @@ import {
   getSystemPromptForMilf,
   getSystemPromptForEx,
 } from '@/constants/prompts'
-import { normalizeCharacterLocale, resolveCharacterLocale } from '@/services/ai/characterLocale'
+import { detectInitialLocale } from '@/i18n/locale'
 
 export type CharacterCategory = 'gf' | 'anime' | 'milf' | 'ex'
 export type MediaAction = 'photo' | 'video' | 'voice_on' | 'voice_off'
@@ -97,8 +97,8 @@ function cleanResponse(text: string): string {
   return text.replace(/\[video\]/g, '').replace(/\[photo\]/g, '').trim()
 }
 
-function getPromptForCharacter(category: CharacterCategory, targetLocale: string): string {
-  const promptLocale = normalizeCharacterLocale(targetLocale)
+function getPromptForCharacter(category: CharacterCategory, locale: 'ru' | 'en'): string {
+  const promptLocale = locale === 'ru' ? 'ru-RU' : 'en-US'
   switch (category) {
     case 'anime':
       return getSystemPromptForAnime(promptLocale)
@@ -313,7 +313,6 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
         videoUrl: msg.videoUrl,
         isAudio: msg.isAudio ? 1 : 0,
         audioUrl: msg.audioUrl,
-        lang: msg.lang,
       })
     } catch (err) {
       console.error('Failed to persist message to local storage:', err)
@@ -344,7 +343,6 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             videoUrl: rec.videoUrl,
             isAudio: Boolean(rec.isAudio),
             audioUrl: rec.audioUrl,
-            lang: rec.lang ? normalizeCharacterLocale(rec.lang) : undefined,
           }))
           setMessages(loaded)
         }
@@ -447,8 +445,14 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
     async (text: string) => {
       if (!activeCharacterId) return
 
-      const targetLocale = resolveCharacterLocale()
-      const fallbackText = getFallbackMockText(targetLocale.toLowerCase().startsWith('ru') ? 'ru' : 'en')
+      const locale = detectInitialLocale() === 'ru' ? 'ru' : 'en'
+      const fallbackText = getFallbackMockText(locale)
+      const currentLayout =
+        typeof navigator !== 'undefined' && navigator.language
+          ? navigator.language
+          : locale === 'ru'
+            ? 'ru-RU'
+            : 'en-US'
 
       let newAudioMode = isAudioMode
       const voiceOn = isVoiceOnRequest(text)
@@ -465,7 +469,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
       const shouldBeAudio = newAudioMode || voiceOn
 
       const category = getCharacterCategory(characterAvatar)
-      const dynamicPrompt = getPromptForCharacter(category, targetLocale)
+      const dynamicPrompt = getPromptForCharacter(category, locale)
 
       const currentMessages = messagesRef.current
       const formattedHistory = formatChatHistory(currentMessages)
@@ -545,7 +549,6 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             videoUrl,
             isAudio: shouldBeAudio,
             isAudioLoading: shouldBeAudio,
-            lang: targetLocale,
           }
 
           setMessages((prev) => [...prev, aiMessage])
@@ -555,7 +558,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             try {
               const audioUrl = await ttsService.synthesizeSpeech(
                 finalContent,
-                targetLocale
+                currentLayout
               )
               const updatedMsg = {
                 ...aiMessage,

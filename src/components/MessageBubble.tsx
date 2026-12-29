@@ -5,7 +5,6 @@ import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import type { Message } from '@/types/chat'
 import { PhotoModal } from './PhotoModal'
 import { ttsService } from '@/services/ttsService'
-import { normalizeCharacterLocale, resolveCharacterLocale } from '@/services/ai/characterLocale'
 import { subscriptionService } from '@/services/subscriptionService'
 import { useSubscription } from '@/hooks/useSubscription'
 
@@ -102,8 +101,8 @@ export function MessageBubble({ message, characterName, characterAvatar, onDelet
 
     try {
       setIsLoading(true)
-      const fallbackLang = /[а-яё]/i.test(message.content) ? 'ru-RU' : resolveCharacterLocale()
-      const lang = message.lang ? normalizeCharacterLocale(message.lang) : fallbackLang
+      const isRussian = /[а-яё]/i.test(message.content)
+      const lang = isRussian ? 'ru-RU' : 'en-US'
 
       const newUrl = await ttsService.synthesizeSpeech(message.content, lang)
       setLocalAudioUrl(newUrl)
