@@ -93,7 +93,7 @@ export const localDb = {
 
   async saveMessage(msg: MessageRecordLocal): Promise<void> {
     const list = await this.getMessages()
-    list.push(msg)
+    list.push(msg.lang ? msg : { ...msg })
     writeJson(KEYS.messages, list)
   },
 
