@@ -1,3 +1,4 @@
+import { trackMiniAppEvent } from '@/services/analytics'
 const API_BASE = 'https://mia-tg-bot-service-138319918962.us-central1.run.app'
 const BALANCE_ENDPOINT = `${API_BASE}/api/coins/balance`
 const INVOICE_ENDPOINT = `${API_BASE}/api/coins/invoice`
@@ -188,6 +189,7 @@ class CoinService {
         })
 
         this.lastStatus = `invoice_status:${status}`
+        trackMiniAppEvent(status === 'paid' ? 'coins_invoice_paid' : 'coins_invoice_result', { pack_coins: coins, status, lang })
         if (status !== 'paid') {
           return false
         }
@@ -269,6 +271,7 @@ class CoinService {
         this.writeCachedBalance(this.balance)
       }
       this.lastStatus = `spend_ok:balance=${this.balance}`
+      trackMiniAppEvent('coins_spent', { amount, balance_after: this.balance, character_id: meta?.characterId || null, has_gift_url: Boolean(meta?.giftUrl) })
       this.notify()
       return { ok: Boolean(data.ok ?? true), balance: this.balance }
     } catch (err) {

@@ -1,5 +1,6 @@
 import { assetUrl } from "../utils/assetUrl";
 import { useEffect, useRef, useState } from 'react'
+import { trackMiniAppEvent } from '@/services/analytics'
 import { getOnboardingSteps } from './onboardingData'
 import { CreatedGf } from './CreateGfView'
 import { subscriptionService } from '@/services/subscriptionService'
@@ -118,6 +119,19 @@ export function CreateGfModal({ isOpen, onClose, onCreate, locale = 'en' }: Crea
         .replace('{body}', body),
     }
 
+    trackMiniAppEvent('gf_create_settings_selected', {
+      character_id: newGf.id,
+      locale,
+      avatar_number: chosenAvatarNumber,
+      eye_choice: answers[1] || null,
+      body_choice: answers[2] || null,
+      body_label: body,
+      role_choice: answers[3] || null,
+      personality_label: personality,
+      has_custom_name: Boolean(customName.trim()),
+      custom_name_length: customName.trim().length,
+      answers_count: Object.keys(answers).length,
+    });
     onCreate(newGf)
     handleClose()
   }

@@ -14,6 +14,7 @@ import { useSubscription } from '@/hooks/useSubscription'
 import { ttsService } from '@/services/ttsService'
 import { subscriptionService } from '@/services/subscriptionService'
 import { coinService } from '@/services/coinService'
+import { trackMiniAppEvent } from '@/services/analytics'
 import { feedPool, friendsPool } from '@/components/feedVM'
 import type { CharacterRecord, MessageRecord, Character } from '@/types/chat'
 import { detectInitialLocale, saveLocale, type Locale } from '@/i18n/locale'
@@ -42,6 +43,15 @@ export function App() {
 
   const activeCharRecord = characters.find((c) => c.id === selectedCharId)
 
+  useEffect(() => {
+    if (!selectedCharId || !activeCharRecord) return;
+    trackMiniAppEvent('chat_opened', {
+      character_id: activeCharRecord.id,
+      character_name: activeCharRecord.name,
+      has_subscription: hasSubscription,
+    });
+  }, [selectedCharId, activeCharRecord?.id, activeCharRecord?.name, hasSubscription])
+
   const {
     messages,
     isTyping,
@@ -62,6 +72,7 @@ export function App() {
       offEvent?: (e: string, cb: () => void) => void
     } | undefined
     tg?.expand?.()
+    trackMiniAppEvent('mini_app_opened', { locale, has_subscription: hasSubscription })
 
     const syncViewport = () => {
       const vv = window.visualViewport
@@ -210,7 +221,7 @@ export function App() {
                 <div className="absolute top-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4 rounded-full border border-white/10 bg-black/50 px-5 py-2 shadow-lg backdrop-blur-md">
                   <button
                     type="button"
-                    onClick={() => setReelsSubTab('friends')}
+                    onClick={() => { setReelsSubTab('friends'); trackMiniAppEvent('reels_tab_changed', { sub_tab: 'friends' }); }}
                     className={`relative text-sm font-bold transition-all ${
                       reelsSubTab === 'friends'
                         ? 'border-b-2 border-white pb-0.5 text-white'
@@ -222,7 +233,7 @@ export function App() {
                   <span className="text-white/20">|</span>
                   <button
                     type="button"
-                    onClick={() => setReelsSubTab('feed')}
+                    onClick={() => { setReelsSubTab('feed'); trackMiniAppEvent('reels_tab_changed', { sub_tab: 'feed' }); }}
                     className={`relative text-sm font-bold transition-all ${
                       reelsSubTab === 'feed'
                         ? 'border-b-2 border-white pb-0.5 text-white'
@@ -241,7 +252,7 @@ export function App() {
       </div>
 
       {!selectedCharId && (
-        <TabBar activeTab={activeTab} onTabChange={setActiveTab} locale={locale} />
+        <TabBar activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); trackMiniAppEvent('screen_viewed', { screen: tab, locale }); }} locale={locale} />
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import { assetUrl } from "../utils/assetUrl";
+import { trackMiniAppEvent } from '@/services/analytics'
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { subscriptionService } from '@/services/subscriptionService'
@@ -29,6 +30,7 @@ export const BasePaywallModal: React.FC<BasePaywallModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return
+    trackMiniAppEvent('paywall_opened', { locale, price_stars: subscriptionService.monthlyPriceStars })
     const active = document.activeElement as HTMLElement | null
     active?.blur?.()
     ;(window as unknown as { Telegram?: { WebApp?: { hideKeyboard?: () => void } } }).Telegram?.WebApp?.hideKeyboard?.()

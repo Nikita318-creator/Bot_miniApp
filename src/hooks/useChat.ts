@@ -1,4 +1,5 @@
 import { assetUrl } from '../utils/assetUrl'
+import { trackMiniAppEvent } from '@/services/analytics'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Message } from '@/types/chat'
@@ -445,6 +446,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
 
   const sendMessage = useCallback(
     async (text: string) => {
+      trackMiniAppEvent('user_message', { character_id: activeCharacterId, text_len: String(text ?? '').length, locale })
       if (!activeCharacterId) return
 
       const activeLocale: Locale = locale === 'ru' ? 'ru' : 'en'
@@ -548,7 +550,8 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             isAudioLoading: shouldBeAudio,
             lang: activeLocale,
           }
-
+          trackMiniAppEvent('ai_message', { character_id: activeCharacterId, text_len: String(finalContent ?? '').length, locale })
+ 
           setMessages((prev) => [...prev, aiMessage])
           setIsTyping(false)
 

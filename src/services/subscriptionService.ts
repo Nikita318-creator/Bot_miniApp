@@ -1,3 +1,4 @@
+import { trackMiniAppEvent } from '@/services/analytics'
 const API_BASE = 'https://mia-tg-bot-service-138319918962.us-central1.run.app'
 const STATUS_ENDPOINT = `${API_BASE}/api/subscription/status`
 const INVOICE_ENDPOINT = `${API_BASE}/api/subscription/invoice`
@@ -174,11 +175,13 @@ class SubscriptionService {
           return false
         }
 
+        trackMiniAppEvent('sub_invoice_started', { lang, price_stars: this.priceStars })
         const invoiceStatus = await new Promise<string>((resolve) => {
           tg.openInvoice!(data.invoice_link!, (status) => resolve(status))
         })
 
         this.lastStatus = `invoice_status:${invoiceStatus}`
+        trackMiniAppEvent(invoiceStatus === 'paid' ? 'sub_invoice_paid' : 'sub_invoice_result', { status: invoiceStatus, lang, price_stars: this.priceStars })
         if (invoiceStatus !== 'paid') {
           this.notify()
           return false

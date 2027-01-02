@@ -14,6 +14,7 @@ import {
 import { extractVideoId, feedPool } from './feedVM'
 import { subscriptionService } from '@/services/subscriptionService'
 import { useSubscription } from '@/hooks/useSubscription'
+import { trackMiniAppEvent } from '@/services/analytics'
 import { BasePaywallModal } from './BasePaywallModal'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 
@@ -122,6 +123,8 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const [isPaywallOpen, setIsPaywallOpen] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const ampWatchedRef = useRef<Set<string>>(new Set())
+  const ampMaxIndexRef = useRef<number>(0)
 
   const isAutoScrollingRef = useRef(false)
   const scrollLockUntilRef = useRef(0)
@@ -134,6 +137,30 @@ export const ReelsView: React.FC<ReelsViewProps> = ({ reels: initialReels = [], 
   const [isDragging, setIsDragging] = useState(false)
 
   const MAX_FREE_REELS = 3
+
+  useEffect(() => {
+    const item = items[activeIndex];
+    if (!item) return;
+    if (activeIndex > ampMaxIndexRef.current) ampMaxIndexRef.current = activeIndex;
+    if (!ampWatchedRef.current.has(item.id)) {
+      ampWatchedRef.current.add(item.id);
+      trackMiniAppEvent('reel_viewed', {
+        reel_id: item.id,
+        index: activeIndex,
+        author: item.authorName,
+        unique_watched_so_far: ampWatchedRef.current.size,
+      });
+    }
+  }, [activeIndex, items]);
+
+  useEffect(() => {
+    return () => {
+      trackMiniAppEvent('reels_session_ended', {
+        unique_watched_count: ampWatchedRef.current.size,
+        max_index_reached: ampMaxIndexRef.current,
+      });
+    };
+  }, [])
 
   useEffect(() => {
     if (window.YT && window.YT.Player) {

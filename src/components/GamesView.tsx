@@ -1,5 +1,6 @@
 import { assetUrl } from "../utils/assetUrl";
 import { useState } from 'react'
+import { trackMiniAppEvent } from '@/services/analytics'
 import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import {
   TicTacToeGame,
@@ -51,7 +52,7 @@ export function GamesView({ locale = 'en' }: GamesViewProps) {
           return (
             <div
               key={game.id}
-              onClick={() => setSelectedGameId(game.id)}
+              onClick={() => { trackMiniAppEvent('game_opened', { game_id: game.id, game_title: title }); setSelectedGameId(game.id); }}
               className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-dark/50 p-2 transition-all cursor-pointer hover:scale-105 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10"
             >
               <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-neutral-800">

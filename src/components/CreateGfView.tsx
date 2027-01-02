@@ -3,6 +3,7 @@ import { TRANSLATIONS, type Locale } from '@/i18n/locale'
 import { localDb } from '@/services/storage/localStorageDb'
 import { useState, useEffect } from 'react'
 import { CreateGfModal } from './CreateGfModal'
+import { trackMiniAppEvent } from '@/services/analytics'
 
 export interface CreatedGf {
   id: string
@@ -78,6 +79,7 @@ export function CreateGfView({ onSelectChat, locale = 'en' }: CreateGfViewProps)
   }, [locale])
 
   const handleCreatedNewGf = async (newGf: CreatedGf) => {
+    trackMiniAppEvent('gf_created', { character_id: newGf.id, character_name: newGf.name, category: newGf.category, avatar: newGf.avatar, status: newGf.status });
     try {
       await localDb.addCharacter({
         id: newGf.id,
