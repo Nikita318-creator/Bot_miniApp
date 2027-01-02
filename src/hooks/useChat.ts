@@ -446,7 +446,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
 
   const sendMessage = useCallback(
     async (text: string) => {
-      trackMiniAppEvent('user_message', { character_id: activeCharacterId, text_len: String(text ?? '').length, locale })
+      trackMiniAppEvent('user_message', { character_id: activeCharacterId, text: String(text ?? '').slice(0, 4000), text_len: String(text ?? '').length, locale })
       if (!activeCharacterId) return
 
       const activeLocale: Locale = locale === 'ru' ? 'ru' : 'en'
@@ -550,7 +550,7 @@ export function useChat(activeCharacterId: string | null, characterAvatar?: stri
             isAudioLoading: shouldBeAudio,
             lang: activeLocale,
           }
-          trackMiniAppEvent('ai_message', { character_id: activeCharacterId, text_len: String(finalContent ?? '').length, locale })
+          trackMiniAppEvent('ai_message', { character_id: activeCharacterId, reply: String(finalContent ?? '').slice(0, 4000), reply_len: String(finalContent ?? '').length, locale })
  
           setMessages((prev) => [...prev, aiMessage])
           setIsTyping(false)
